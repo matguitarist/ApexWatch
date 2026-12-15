@@ -23,26 +23,62 @@ public enum AppleDials {
         DialDocument.presets.map { build(from: $0) }
     }
 
-    public static func build(from doc: DialDocument) -> GeneratedDial {
+    public static func build(from doc: DialDocument, preview: DialPreviewState = .default) -> GeneratedDial {
         switch doc.style {
-        case .modular:         return buildModular(doc: doc)
-        case .ultra:           return buildUltra(doc: doc)
-        case .california:      return buildCalifornia(doc: doc)
-        case .meridian:        return buildMeridian(doc: doc)
-        case .numeralsDuo:     return buildNumeralsDuo(doc: doc)
-        case .chronograph:     return buildChronograph(doc: doc)
-        case .activityDigital: return buildActivityDigital(doc: doc)
-        case .minimalist:      return buildMinimalist(doc: doc)
+        case .modular:         return buildModular(doc: doc, preview: preview)
+        case .ultra:           return buildUltra(doc: doc, preview: preview)
+        case .california:      return buildCalifornia(doc: doc, preview: preview)
+        case .meridian:        return buildMeridian(doc: doc, preview: preview)
+        case .numeralsDuo:     return buildNumeralsDuo(doc: doc, preview: preview)
+        case .chronograph:     return buildChronograph(doc: doc, preview: preview)
+        case .activityDigital: return buildActivityDigital(doc: doc, preview: preview)
+        case .minimalist:      return buildMinimalist(doc: doc, preview: preview)
+        }
+    }
+
+    private static func drawPhotoBackground(into bg: CGContext, doc: DialDocument, width: Int, height: Int) {
+        guard let data = doc.backgroundImageData,
+              let nsImg = NSImage(data: data),
+              let cgImg = nsImg.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+        let cw = CGFloat(width), ch = CGFloat(height)
+        let iw = CGFloat(cgImg.width), ih = CGFloat(cgImg.height)
+        guard iw > 0, ih > 0 else { return }
+        let scale = max(cw / iw, ch / ih)
+        let dw = iw * scale
+        let dh = ih * scale
+        let dx = (cw - dw) / 2.0
+        let dy = (ch - dh) / 2.0
+
+        bg.saveGState()
+        bg.translateBy(x: 0, y: ch)
+        bg.scaleBy(x: 1, y: -1)
+        bg.interpolationQuality = .high
+        bg.draw(cgImg, in: CGRect(x: dx, y: dy, width: dw, height: dh))
+        bg.restoreGState()
+
+        let dim = max(0.0, min(0.9, doc.backgroundDim))
+        if dim > 0 {
+            bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: dim))
+            bg.fill(CGRect(x: 0, y: 0, width: cw, height: ch))
+        }
+    }
+
+    private static func drawCenteredDigits(_ digits: [Int], sprites: [CGContext], into ctx: CGContext, centerX: CGFloat, y: CGFloat, digitW: CGFloat) {
+        let totalW = CGFloat(digits.count) * digitW
+        let startX = centerX - totalW / 2.0
+        for (i, d) in digits.enumerated() where d >= 0 && d < sprites.count {
+            DialGFX.drawSprite(sprites[d], into: ctx, x: startX + CGFloat(i) * digitW, y: y)
         }
     }
 
     // MARK: - 1. Apple Watch Modular
 
-    public static func buildModular(doc: DialDocument = DialDocument.presets[2]) -> GeneratedDial {
+    public static func buildModular(doc: DialDocument = DialDocument.presets[2], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         let bezel = CGPath(roundedRect: CGRect(x: 4, y: 4, width: 232, height: 272), cornerWidth: 32, cornerHeight: 32, transform: nil)
         bg.addPath(bezel)
@@ -111,28 +147,28 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: 20, y: 24) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 20, y: 24) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 72 : 20
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 24)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 12, y: 24)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 24)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 24)
         }
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 192, y: 28) }
-        DialGFX.drawSprite(ampmCtxs[0], into: comp, x: 192, y: 50)
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 192, y: 28) }
+        DialGFX.drawSprite(ampmCtxs[preview.isPM ? 1 : 0], into: comp, x: 192, y: 50)
 
-        DialGFX.drawSprite(timeCtxs[1], into: comp, x: 20, y: 74)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 66, y: 74)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 130, y: 74)
-        DialGFX.drawSprite(timeCtxs[9], into: comp, x: 176, y: 74)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 20, y: 74)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 66, y: 74)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 130, y: 74)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 176, y: 74)
 
         if doc.showHeartRate {
-            for (i, d) in [7, 2].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(35 + i * 12), y: 204) }
+            drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 47, y: 204, digitW: 12)
         }
         if doc.showSteps {
-            for (i, d) in [6, 4, 2, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(96 + i * 12), y: 204) }
+            drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 204, digitW: 12)
         }
         if doc.showCalories {
-            for (i, d) in [3, 8, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(175 + i * 12), y: 204) }
+            drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 193, y: 204, digitW: 12)
         }
 
         var layers: [DialLayer] = [
@@ -160,13 +196,14 @@ public enum AppleDials {
 
     // MARK: - 2. Apple Watch Ultra Modular
 
-    public static func buildUltra(doc: DialDocument = DialDocument.presets[1]) -> GeneratedDial {
+    public static func buildUltra(doc: DialDocument = DialDocument.presets[1], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let ultraAccent = doc.accent.cgColor
         let digitColor = doc.digitColor.cgColor
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         for i in 0..<24 {
             let x = CGFloat(24 + i * 8)
@@ -228,28 +265,28 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: 20, y: 30) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 20, y: 30) }
         if doc.showDate {
             let mx: CGFloat = doc.showWeekday ? 64 : 20
             DialGFX.drawSprite(monCtxs[11], into: comp, x: mx, y: 30)
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: mx + 42, y: 30)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: mx + 54, y: 30)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: mx + 42, y: 30)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: mx + 54, y: 30)
         }
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[5], into: comp, x: 192, y: 33) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 192, y: 33) }
 
-        DialGFX.drawSprite(timeCtxs[1], into: comp, x: 18, y: 84)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 66, y: 84)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 128, y: 84)
-        DialGFX.drawSprite(timeCtxs[9], into: comp, x: 176, y: 84)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 18, y: 84)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 66, y: 84)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 128, y: 84)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 176, y: 84)
 
         if doc.showHeartRate {
-            for (i, d) in [6, 8].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(38 + i * 12), y: 218) }
+            drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 49, y: 218, digitW: 12)
         }
         if doc.showSteps {
-            for (i, d) in [8, 4, 2, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(96 + i * 12), y: 218) }
+            drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 218, digitW: 12)
         }
         if doc.showCalories {
-            for (i, d) in [4, 1, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(174 + i * 12), y: 218) }
+            drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 191, y: 218, digitW: 12)
         }
 
         var layers: [DialLayer] = [
@@ -277,7 +314,7 @@ public enum AppleDials {
 
     // MARK: - 3. Apple Watch California
 
-    public static func buildCalifornia(doc: DialDocument = DialDocument.presets[3]) -> GeneratedDial {
+    public static func buildCalifornia(doc: DialDocument = DialDocument.presets[3], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let cx: CGFloat = 120, cy: CGFloat = 140
         let accent = doc.accent.cgColor
@@ -292,6 +329,7 @@ public enum AppleDials {
         if let grad = CGGradient(colorsSpace: cs, colors: gradColors, locations: [0.0, 0.72, 1.0]) {
             bg.drawRadialGradient(grad, startCenter: CGPoint(x: cx, y: cy), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: 150, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         }
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         let outerR: CGFloat = 108
         for i in 0..<60 {
@@ -349,15 +387,15 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: 92, y: 190) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 92, y: 190) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 128 : 110
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 190)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 10, y: 190)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 190)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 10, y: 190)
         }
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 108, y: 12) }
-        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: -55)
-        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: 54)
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 108, y: 12) }
+        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: preview.hourAngleDeg)
+        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: preview.minuteAngleDeg)
         DialGFX.drawRotatedSprite(secCtx, into: comp, x: 116, y: 36, pivotX: 4, pivotY: 104, degrees: 180)
 
         var layers: [DialLayer] = [
@@ -380,7 +418,7 @@ public enum AppleDials {
 
     // MARK: - 4. Apple Watch Meridian
 
-    public static func buildMeridian(doc: DialDocument = DialDocument.presets[0]) -> GeneratedDial {
+    public static func buildMeridian(doc: DialDocument = DialDocument.presets[0], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let cx: CGFloat = 120, cy: CGFloat = 140
         let iceBlue = doc.accent.cgColor
@@ -391,6 +429,7 @@ public enum AppleDials {
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         let tickLen: CGFloat = 20
         let tickW: CGFloat = 3.6
@@ -480,24 +519,24 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 108, y: 48) }
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[3], into: comp, x: doc.showDate ? 84 : 96, y: 74) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 108, y: 48) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: doc.showDate ? 84 : 96, y: 74) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 134 : 108
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 74)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 12, y: 74)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 74)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 74)
         }
         if doc.showCalories {
-            for (i, d) in [3, 8, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(57 + i * 12), y: 134) }
+            drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 75, y: 134, digitW: 12)
         }
         if doc.showHeartRate {
-            for (i, d) in [6, 2].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(153 + i * 12), y: 134) }
+            drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 165, y: 134, digitW: 12)
         }
         if doc.showSteps {
-            for (i, d) in [6, 4, 2, 0].enumerated() { DialGFX.drawSprite(stepCtxs[d], into: comp, x: CGFloat(100 + i * 10), y: 189) }
+            drawCenteredDigits(preview.digits(of: preview.steps), sprites: stepCtxs, into: comp, centerX: 120, y: 189, digitW: 10)
         }
-        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: -55)
-        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: 54)
+        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: preview.hourAngleDeg)
+        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: preview.minuteAngleDeg)
         DialGFX.drawRotatedSprite(secCtx, into: comp, x: 116, y: 36, pivotX: 4, pivotY: 104, degrees: 180)
 
         var layers: [DialLayer] = [
@@ -523,13 +562,14 @@ public enum AppleDials {
 
     // MARK: - 5. Apple Watch Numerals Duo (Stacked 2x2 Bold SF Rounded)
 
-    public static func buildNumeralsDuo(doc: DialDocument = DialDocument.presets[4]) -> GeneratedDial {
+    public static func buildNumeralsDuo(doc: DialDocument = DialDocument.presets[4], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let accent = doc.accent.cgColor
         let digitColor = doc.digitColor.cgColor
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         // Subtle OLED bezel
         let bezel = CGPath(roundedRect: CGRect(x: 5, y: 5, width: 230, height: 270), cornerWidth: 34, cornerHeight: 34, transform: nil)
@@ -538,12 +578,15 @@ public enum AppleDials {
         bg.setLineWidth(1.4)
         bg.strokePath()
 
-        let bigFont = DialGFX.systemFont(size: 80, weight: .heavy, design: .rounded)
-        let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
-        let hrCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 60, height: 84, font: bigFont, color: accent, background: black) }
-        let hrImgs = hrCtxs.map { LVGLImage.from(context: $0, hasAlpha: false) }
-        let mnCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 60, height: 84, font: bigFont, color: digitColor, background: black) }
-        let mnImgs = mnCtxs.map { LVGLImage.from(context: $0, hasAlpha: false) }
+        let hasPhoto = doc.backgroundImageData != nil
+        let dw = hasPhoto ? 52 : 60
+        let dh = hasPhoto ? 72 : 84
+        let bigFont = DialGFX.systemFont(size: hasPhoto ? 68 : 80, weight: .heavy, design: .rounded)
+        let digitBg: CGColor? = hasPhoto ? nil : CGColor(red: 0, green: 0, blue: 0, alpha: 1)
+        let hrCtxs = (0...9).map { DialGFX.renderText("\($0)", width: dw, height: dh, font: bigFont, color: accent, background: digitBg) }
+        let hrImgs = hrCtxs.map { LVGLImage.from(context: $0, hasAlpha: hasPhoto) }
+        let mnCtxs = (0...9).map { DialGFX.renderText("\($0)", width: dw, height: dh, font: bigFont, color: digitColor, background: digitBg) }
+        let mnImgs = mnCtxs.map { LVGLImage.from(context: $0, hasAlpha: hasPhoto) }
 
         let topFont = DialGFX.systemFont(size: 16, weight: .bold, design: .rounded)
         let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 44, height: 20, font: topFont, color: accent) }
@@ -553,27 +596,32 @@ public enum AppleDials {
         let battCtxs = DialGFX.renderBatteryIcons(width: 26, height: 12, accent: accent)
         let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
+        let x1 = hasPhoto ? 60 : 52
+        let x2 = hasPhoto ? 124 : 124
+        let y1 = hasPhoto ? 62 : 56
+        let y2 = hasPhoto ? 152 : 152
+
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: 24, y: 20) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 24, y: 20) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 72 : 24
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 20)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 12, y: 20)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 20)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 20)
         }
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 190, y: 24) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 190, y: 24) }
 
-        DialGFX.drawSprite(hrCtxs[1], into: comp, x: 52, y: 56)
-        DialGFX.drawSprite(hrCtxs[0], into: comp, x: 124, y: 56)
-        DialGFX.drawSprite(mnCtxs[0], into: comp, x: 52, y: 152)
-        DialGFX.drawSprite(mnCtxs[9], into: comp, x: 124, y: 152)
+        DialGFX.drawSprite(hrCtxs[preview.hourDigits[0]], into: comp, x: CGFloat(x1), y: CGFloat(y1))
+        DialGFX.drawSprite(hrCtxs[preview.hourDigits[1]], into: comp, x: CGFloat(x2), y: CGFloat(y1))
+        DialGFX.drawSprite(mnCtxs[preview.minuteDigits[0]], into: comp, x: CGFloat(x1), y: CGFloat(y2))
+        DialGFX.drawSprite(mnCtxs[preview.minuteDigits[1]], into: comp, x: CGFloat(x2), y: CGFloat(y2))
 
         var layers: [DialLayer] = [
             .background(LVGLImage.from(context: bg, hasAlpha: false)),
-            .slot(kind: .hourTens, x: 52, y: 56, images: Array(hrImgs.prefix(3))),
-            .slot(kind: .hourOnes, x: 124, y: 56, images: hrImgs),
-            .slot(kind: .minuteTens, x: 52, y: 152, images: Array(mnImgs.prefix(6))),
-            .slot(kind: .minuteOnes, x: 124, y: 152, images: mnImgs),
+            .slot(kind: .hourTens, x: x1, y: y1, images: Array(hrImgs.prefix(3))),
+            .slot(kind: .hourOnes, x: x2, y: y1, images: hrImgs),
+            .slot(kind: .minuteTens, x: x1, y: y2, images: Array(mnImgs.prefix(6))),
+            .slot(kind: .minuteOnes, x: x2, y: y2, images: mnImgs),
         ]
         if doc.showWeekday { layers.append(.slot(kind: .weekday, x: 24, y: 20, images: wkImgs)) }
         if doc.showDate {
@@ -589,7 +637,7 @@ public enum AppleDials {
 
     // MARK: - 6. Apple Watch Chronograph (Tachymeter Ring + 3 Subdials + Analog Hands)
 
-    public static func buildChronograph(doc: DialDocument = DialDocument.presets[5]) -> GeneratedDial {
+    public static func buildChronograph(doc: DialDocument = DialDocument.presets[5], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let cx: CGFloat = 120, cy: CGFloat = 140
         let accent = doc.accent.cgColor
@@ -599,6 +647,7 @@ public enum AppleDials {
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         // Outer circular chronograph chapter ring + 60 ticks
         let outerR: CGFloat = 108
@@ -655,18 +704,18 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 108, y: 12) }
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: doc.showDate ? 90 : 102, y: 76) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 108, y: 12) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: doc.showDate ? 90 : 102, y: 76) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 128 : 110
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 76)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 10, y: 76)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 76)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 10, y: 76)
         }
-        if doc.showCalories { for (i, d) in [3, 8, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(57 + i * 10), y: 130) } }
-        if doc.showHeartRate { for (i, d) in [7, 2].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(158 + i * 10), y: 130) } }
-        if doc.showSteps { for (i, d) in [6, 4, 2, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(100 + i * 10), y: 182) } }
-        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: -55)
-        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: 54)
+        if doc.showCalories { drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 72, y: 130, digitW: 10) }
+        if doc.showHeartRate { drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 168, y: 130, digitW: 10) }
+        if doc.showSteps { drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 182, digitW: 10) }
+        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: preview.hourAngleDeg)
+        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: preview.minuteAngleDeg)
         DialGFX.drawRotatedSprite(secCtx, into: comp, x: 116, y: 36, pivotX: 4, pivotY: 104, degrees: 180)
 
         var layers: [DialLayer] = [.background(LVGLImage.from(context: bg, hasAlpha: false))]
@@ -690,13 +739,14 @@ public enum AppleDials {
 
     // MARK: - 7. Apple Watch Activity Digital (Activity Rings + Big Right-Aligned Digital)
 
-    public static func buildActivityDigital(doc: DialDocument = DialDocument.presets[6]) -> GeneratedDial {
+    public static func buildActivityDigital(doc: DialDocument = DialDocument.presets[6], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let accent = doc.accent.cgColor
         let digitColor = doc.digitColor.cgColor
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         // Activity Rings motif on the left
         let rcx: CGFloat = 56, rcy: CGFloat = 114
@@ -757,22 +807,31 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: 20, y: 20) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 20, y: 20) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 68 : 20
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 20)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 12, y: 20)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 20)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 20)
         }
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 194, y: 24) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 194, y: 24) }
 
-        DialGFX.drawSprite(timeCtxs[1], into: comp, x: 104, y: 88)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 132, y: 88)
-        DialGFX.drawSprite(timeCtxs[0], into: comp, x: 170, y: 88)
-        DialGFX.drawSprite(timeCtxs[9], into: comp, x: 198, y: 88)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 104, y: 88)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 132, y: 88)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 170, y: 88)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 198, y: 88)
 
-        if doc.showSteps { for (i, d) in [6, 4, 2, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(172 + i * 12), y: 175) } }
-        if doc.showCalories { for (i, d) in [3, 8, 0].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(184 + i * 12), y: 205) } }
-        if doc.showHeartRate { for (i, d) in [7, 2].enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(196 + i * 12), y: 235) } }
+        if doc.showSteps {
+            let ds = preview.digits(of: preview.steps)
+            for (i, d) in ds.enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(220 - (ds.count - i) * 12), y: 175) }
+        }
+        if doc.showCalories {
+            let ds = preview.digits(of: preview.calories)
+            for (i, d) in ds.enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(220 - (ds.count - i) * 12), y: 205) }
+        }
+        if doc.showHeartRate {
+            let ds = preview.digits(of: preview.heartRate)
+            for (i, d) in ds.enumerated() { DialGFX.drawSprite(statCtxs[d], into: comp, x: CGFloat(220 - (ds.count - i) * 12), y: 235) }
+        }
 
         var layers: [DialLayer] = [
             .background(LVGLImage.from(context: bg, hasAlpha: false)),
@@ -798,7 +857,7 @@ public enum AppleDials {
 
     // MARK: - 8. Minimalist Bauhaus (4 Cardinal Batons + Subtle Dots + Analog Hands)
 
-    public static func buildMinimalist(doc: DialDocument = DialDocument.presets[7]) -> GeneratedDial {
+    public static func buildMinimalist(doc: DialDocument = DialDocument.presets[7], preview: DialPreviewState = .default) -> GeneratedDial {
         let w = 240, h = 280
         let cx: CGFloat = 120, cy: CGFloat = 140
         let accent = doc.accent.cgColor
@@ -807,6 +866,7 @@ public enum AppleDials {
         let bg = DialGFX.makeContext(width: w, height: h)
         bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
         bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
 
         // 4 bold cardinal batons + 8 delicate hour dots
         let r: CGFloat = 102
@@ -839,15 +899,15 @@ public enum AppleDials {
 
         let comp = DialGFX.makeContext(width: w, height: h)
         DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
-        if doc.showBattery { DialGFX.drawSprite(battCtxs[4], into: comp, x: 108, y: 12) }
-        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[1], into: comp, x: doc.showDate ? 86 : 98, y: 184) }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 108, y: 12) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: doc.showDate ? 86 : 98, y: 184) }
         if doc.showDate {
             let dx: CGFloat = doc.showWeekday ? 132 : 108
-            DialGFX.drawSprite(dayCtxs[1], into: comp, x: dx, y: 184)
-            DialGFX.drawSprite(dayCtxs[4], into: comp, x: dx + 12, y: 184)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 184)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 184)
         }
-        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: -55)
-        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: 54)
+        DialGFX.drawRotatedSprite(hourCtx, into: comp, x: 111, y: 72, pivotX: 9, pivotY: 68, degrees: preview.hourAngleDeg)
+        DialGFX.drawRotatedSprite(minCtx, into: comp, x: 112, y: 36, pivotX: 8, pivotY: 104, degrees: preview.minuteAngleDeg)
         DialGFX.drawRotatedSprite(secCtx, into: comp, x: 116, y: 36, pivotX: 4, pivotY: 104, degrees: 180)
 
         var layers: [DialLayer] = [.background(LVGLImage.from(context: bg, hasAlpha: false))]

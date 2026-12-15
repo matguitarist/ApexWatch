@@ -12,6 +12,11 @@ struct GalleryPage: View {
                     title: String(localized: "Watchface Gallery"),
                     summary: String(localized: "Built-in Apple Watch–inspired faces and your custom designs, ready to push over BLE.")
                 ) {
+                    Button(String(localized: "Import .bin…")) {
+                        model.importDialWithPanel()
+                    }
+                    .buttonStyle(.bordered)
+
                     Button(String(localized: "New Design")) {
                         model.customizeInDesigner(DialDocument.presets[0])
                     }
@@ -45,6 +50,53 @@ struct GalleryPage: View {
                     }
                     .padding(Space.md)
                     .cardBackground(Radius.banner)
+                }
+
+                if let imported = model.importedDial {
+                    Text(String(localized: "Imported Binary"))
+                        .font(.headline)
+                    Card {
+                        HStack(spacing: Space.lg) {
+                            if let cg = imported.previewImage {
+                                Image(nsImage: NSImage(cgImage: cg, size: NSSize(width: imported.previewWidth, height: imported.previewHeight)))
+                                    .resizable()
+                                    .aspectRatio(240.0 / 280.0, contentMode: .fit)
+                                    .frame(height: 140)
+                                    .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                                            .strokeBorder(.separator, lineWidth: 1)
+                                    )
+                            }
+                            VStack(alignment: .leading, spacing: Space.sm) {
+                                Text(model.importedDialName ?? String(localized: "Imported Dial"))
+                                    .font(.headline)
+                                HStack(spacing: Space.sm) {
+                                    Tag(text: String(format: "%.1f KB", Double(imported.totalBytes) / 1024.0), symbol: "internaldrive")
+                                    Tag(text: String(localized: "\(imported.layerTypes.count) layers"), symbol: "square.3.layers.3d")
+                                }
+                                if !imported.dialID.isEmpty {
+                                    Text(imported.dialID)
+                                        .font(.caption.monospaced())
+                                        .foregroundStyle(.secondary)
+                                }
+                                HStack(spacing: Space.sm) {
+                                    Button(String(localized: "Push to Watch")) {
+                                        model.pushRawDial(name: model.importedDialName ?? "Imported", data: imported.rawData)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(model.isBusy)
+
+                                    Button(String(localized: "Dismiss")) {
+                                        model.importedDial = nil
+                                        model.importedDialName = nil
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                            }
+                            Spacer()
+                        }
+                    }
                 }
 
                 if !model.customDials.isEmpty {

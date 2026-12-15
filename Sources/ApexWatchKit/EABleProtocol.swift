@@ -221,6 +221,100 @@ public struct DailyGoals: Sendable, Equatable {
         sportSeconds = subGoal(4)
         sleepSeconds = subGoal(5)
     }
+
+    public func encodeFrame() -> EAFrame {
+        func encodeSub(_ fieldNum: Int, _ val: Int) -> [UInt8] {
+            let inner = Protobuf.encodeVarintField(1, 1) + Protobuf.encodeVarintField(2, UInt64(max(0, val)))
+            return Protobuf.encodeBytesField(fieldNum, Data(inner))
+        }
+        var pb: [UInt8] = []
+        pb += encodeSub(1, steps)
+        pb += encodeSub(2, calories)
+        pb += encodeSub(3, distanceMeters)
+        pb += encodeSub(4, sportSeconds)
+        pb += encodeSub(5, sleepSeconds)
+        return EAFrame(msgId: 15, payload: Data(pb))
+    }
+}
+
+public struct ScreenBrightness: Sendable, Equatable {
+    public var level: Int
+
+    public init(level: Int) {
+        self.level = max(10, min(100, level))
+    }
+
+    public init(protobuf data: Data) {
+        let fields = Protobuf.decode(data)
+        level = max(10, min(100, fields.first(where: { $0.number == 1 })?.value.int ?? 60))
+    }
+
+    public func encodeFrame() -> EAFrame {
+        EAFrame(msgId: 7, payload: Data(Protobuf.encodeVarintField(1, UInt64(max(10, min(100, level))))))
+    }
+}
+
+public struct ScreenTimeout: Sendable, Equatable {
+    public var seconds: Int
+
+    public init(seconds: Int) {
+        self.seconds = max(5, min(60, seconds))
+    }
+
+    public init(protobuf data: Data) {
+        let fields = Protobuf.decode(data)
+        seconds = max(5, min(60, fields.first(where: { $0.number == 1 })?.value.int ?? 10))
+    }
+
+    public func encodeFrame() -> EAFrame {
+        EAFrame(msgId: 8, payload: Data(Protobuf.encodeVarintField(1, UInt64(max(5, min(60, seconds))))))
+    }
+}
+
+public struct HeartRateAlert: Sendable, Equatable {
+    public var enabled: Bool
+    public var maxBpm: Int
+    public var minBpm: Int
+
+    public init(enabled: Bool, maxBpm: Int, minBpm: Int) {
+        self.enabled = enabled
+        self.maxBpm = max(100, min(220, maxBpm))
+        self.minBpm = max(35, min(90, minBpm))
+    }
+
+    public init(protobuf data: Data) {
+        let fields = Protobuf.decode(data)
+        enabled = (fields.first(where: { $0.number == 1 })?.value.int ?? 0) != 0
+        let hi = fields.first(where: { $0.number == 2 })?.value.int ?? 160
+        let lo = fields.first(where: { $0.number == 3 })?.value.int ?? 45
+        maxBpm = max(100, min(220, hi == 0 ? 160 : hi))
+        minBpm = max(35, min(90, lo == 0 ? 45 : lo))
+    }
+
+    public func encodeFrame() -> EAFrame {
+        var pb: [UInt8] = []
+        pb += Protobuf.encodeVarintField(1, enabled ? 1 : 0)
+        pb += Protobuf.encodeVarintField(2, UInt64(maxBpm))
+        pb += Protobuf.encodeVarintField(3, UInt64(minBpm))
+        return EAFrame(msgId: 26, payload: Data(pb))
+    }
+}
+
+public struct DialSlot: Sendable, Equatable {
+    public var index: Int
+
+    public init(index: Int) {
+        self.index = max(1, min(10, index))
+    }
+
+    public init(protobuf data: Data) {
+        let fields = Protobuf.decode(data)
+        index = max(1, min(10, fields.first(where: { $0.number == 1 })?.value.int ?? 1))
+    }
+
+    public func encodeFrame() -> EAFrame {
+        EAFrame(msgId: 53, payload: Data(Protobuf.encodeVarintField(1, UInt64(index))))
+    }
 }
 
 public func crc16CCITTFalse(_ data: Data) -> UInt16 {

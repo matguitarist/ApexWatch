@@ -38,6 +38,14 @@ struct ContentView: View {
         case .log:
             LogViewer(model: model.logModel)
                 .navigationTitle(String(localized: "Activity Log"))
+                .toolbar {
+                    ToolbarItem(placement: .automatic) {
+                        @Bindable var model = model
+                        Toggle(String(localized: "BLE Packets"), isOn: $model.packetMonitorEnabled)
+                            .toggleStyle(.switch)
+                            .help(String(localized: "Log raw 0x8800 and 0x9900 BLE frames and decoded Protobuf fields"))
+                    }
+                }
         }
     }
 }

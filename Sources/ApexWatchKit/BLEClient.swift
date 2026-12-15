@@ -16,6 +16,7 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
     private var rxBuffers: [String: Data] = [:]
     private var onReady: (() -> Void)?
     private var onFrame: ((String, EAFrame) -> Void)?
+    private var onTxFrame: ((String, EAFrame) -> Void)?
     private var onRawPacket: ((String, Data) -> Void)?
     private var onError: ((String) -> Void)?
     private var onDisconnect: ((String?) -> Void)?
@@ -37,12 +38,14 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         timeoutSeconds: Double = 20.0,
         onReady: @escaping () -> Void,
         onFrame: @escaping (String, EAFrame) -> Void,
+        onTxFrame: ((String, EAFrame) -> Void)? = nil,
         onRawPacket: ((String, Data) -> Void)? = nil,
         onDisconnect: ((String?) -> Void)? = nil,
         onError: @escaping (String) -> Void
     ) {
         self.onReady = onReady
         self.onFrame = onFrame
+        self.onTxFrame = onTxFrame
         self.onRawPacket = onRawPacket
         self.onDisconnect = onDisconnect
         self.onError = onError
@@ -73,6 +76,7 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         default: ch = ch8801
         }
         guard let targetChar = ch else { return }
+        onTxFrame?(channel, frame)
         let data = frame.encode()
         let mtu = max(20, p.maximumWriteValueLength(for: .withoutResponse))
         var offset = 0

@@ -11,6 +11,26 @@
         }
       }
     },
+    "%lld layers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld calques"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        }
+      }
+    },
     "%lld%% (%lld / %lld B)": {
       "localizations": {
         "fr": {
@@ -31,12 +51,72 @@
         }
       }
     },
+    "10 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 s"
+          }
+        }
+      }
+    },
+    "15 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 s"
+          }
+        }
+      }
+    },
+    "20 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 s"
+          }
+        }
+      }
+    },
+    "30 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 s"
+          }
+        }
+      }
+    },
+    "5 s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 s"
+          }
+        }
+      }
+    },
     "Accent color": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Active Dial Slot": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadran actif"
           }
         }
       }
@@ -91,6 +171,16 @@
         }
       }
     },
+    "Apply": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer"
+          }
+        }
+      }
+    },
     "Applying on watch…": {
       "localizations": {
         "fr": {
@@ -131,6 +221,26 @@
         }
       }
     },
+    "BLE Packets": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquets BLE"
+          }
+        }
+      }
+    },
+    "Background": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrière-plan"
+          }
+        }
+      }
+    },
     "Base Style": {
       "localizations": {
         "fr": {
@@ -167,6 +277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Icône de batterie"
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosité"
           }
         }
       }
@@ -251,6 +371,26 @@
         }
       }
     },
+    "Choose Photo…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une photo…"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
+          }
+        }
+      }
+    },
     "Complications": {
       "localizations": {
         "fr": {
@@ -297,6 +437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connexion…"
+          }
+        }
+      }
+    },
+    "Custom Accent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accent personnalisé"
           }
         }
       }
@@ -371,6 +521,26 @@
         }
       }
     },
+    "Digit Color": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur des chiffres"
+          }
+        }
+      }
+    },
+    "Dimming": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrissement"
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "fr": {
@@ -381,12 +551,32 @@
         }
       }
     },
+    "Dismiss": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Écran"
+          }
+        }
+      }
+    },
+    "Display & Alerts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage et alertes"
           }
         }
       }
@@ -471,6 +661,16 @@
         }
       }
     },
+    "HR Alert (%lld–%lld BPM)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte FC (%lld–%lld BPM)"
+          }
+        }
+      }
+    },
     "Hands": {
       "localizations": {
         "fr": {
@@ -501,6 +701,46 @@
         }
       }
     },
+    "Import .bin…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer .bin…"
+          }
+        }
+      }
+    },
+    "Imported \"%@\" (%lld layers, %lld KB).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » importé (%lld calques, %lld Ko)."
+          }
+        }
+      }
+    },
+    "Imported Binary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier binaire importé"
+          }
+        }
+      }
+    },
+    "Imported Dial": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadran importé"
+          }
+        }
+      }
+    },
     "Inbox": {
       "localizations": {
         "fr": {
@@ -517,6 +757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langue"
+          }
+        }
+      }
+    },
+    "Log raw 0x8800 and 0x9900 BLE frames and decoded Protobuf fields": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journaliser les trames BLE 0x8800/0x9900 et les champs Protobuf décodés"
           }
         }
       }
@@ -561,6 +811,16 @@
         }
       }
     },
+    "Preview Simulation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulation de l’aperçu"
+          }
+        }
+      }
+    },
     "Preview of the accent color": {
       "localizations": {
         "fr": {
@@ -597,6 +857,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transférer vers la montre"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser"
+          }
+        }
+      }
+    },
+    "Reset Preview": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser l’aperçu"
           }
         }
       }
@@ -641,6 +921,16 @@
         }
       }
     },
+    "Screen Timeout": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise en veille"
+          }
+        }
+      }
+    },
     "Serial": {
       "localizations": {
         "fr": {
@@ -667,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sommeil"
+          }
+        }
+      }
+    },
+    "Slot %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplacement %lld"
           }
         }
       }
@@ -737,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La nouvelle langue s’appliquera après le redémarrage."
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heure"
           }
         }
       }
@@ -831,6 +1141,26 @@
         }
       }
     },
+    "Watch settings applied.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de la montre appliqués."
+          }
+        }
+      }
+    },
+    "Watch settings updated.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de la montre mis à jour."
+          }
+        }
+      }
+    },
     "Watch time synced to Mac.": {
       "localizations": {
         "fr": {
@@ -857,6 +1187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Galerie de cadrans"
+          }
+        }
+      }
+    },
+    "Watchface exceeds the 512 KB flash limit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cadran dépasse la limite de 512 Ko."
           }
         }
       }

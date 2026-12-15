@@ -104,6 +104,48 @@ struct DesignerPage: View {
                                 }
                                 .buttonStyle(.plain)
                             }
+                            ColorPicker(
+                                String(localized: "Custom Accent"),
+                                selection: rgbBinding(\.accent),
+                                supportsOpacity: false
+                            )
+                            .labelsHidden()
+                        }
+                    }
+                    LabeledContent(String(localized: "Digit Color")) {
+                        HStack(spacing: Space.sm) {
+                            ColorPicker(
+                                String(localized: "Digit Color"),
+                                selection: rgbBinding(\.digitColor),
+                                supportsOpacity: false
+                            )
+                            .labelsHidden()
+                            if model.activeDocument.digitColor != .pureWhite {
+                                Button(String(localized: "Reset")) {
+                                    model.activeDocument.digitColor = .pureWhite
+                                }
+                                .buttonStyle(.borderless)
+                                .controlSize(.small)
+                            }
+                        }
+                    }
+                }
+
+                Section(String(localized: "Background")) {
+                    HStack {
+                        Button(String(localized: "Choose Photo…")) {
+                            model.pickBackgroundPhoto()
+                        }
+                        if model.activeDocument.backgroundImageData != nil {
+                            Button(String(localized: "Clear"), role: .destructive) {
+                                model.activeDocument.backgroundImageData = nil
+                            }
+                        }
+                    }
+                    if model.activeDocument.backgroundImageData != nil {
+                        LabeledContent(String(localized: "Dimming")) {
+                            Slider(value: $model.activeDocument.backgroundDim, in: 0.0...0.85)
+                                .frame(width: 140)
                         }
                     }
                 }
@@ -118,13 +160,74 @@ struct DesignerPage: View {
                         Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)
                     }
                 }
+
+                Section(String(localized: "Preview Simulation")) {
+                    LabeledContent(String(localized: "Time")) {
+                        HStack(spacing: Space.sm) {
+                            Slider(
+                                value: Binding(
+                                    get: { Double(model.previewState.totalMinutes) },
+                                    set: { model.previewState.totalMinutes = Int($0) }
+                                ),
+                                in: 0...1439,
+                                step: 1
+                            )
+                            .frame(width: 112)
+                            Text(model.previewState.formattedTime)
+                                .font(.callout.monospacedDigit())
+                                .frame(width: 44, alignment: .trailing)
+                        }
+                    }
+                    LabeledContent(String(localized: "Battery")) {
+                        HStack(spacing: Space.sm) {
+                            Slider(
+                                value: Binding(
+                                    get: { Double(model.previewState.battery) },
+                                    set: { model.previewState.battery = Int($0) }
+                                ),
+                                in: 0...100,
+                                step: 5
+                            )
+                            .frame(width: 112)
+                            Text("\(model.previewState.battery)%")
+                                .font(.callout.monospacedDigit())
+                                .frame(width: 44, alignment: .trailing)
+                        }
+                    }
+                    if model.previewState != .default {
+                        Button(String(localized: "Reset Preview")) {
+                            model.previewState = .default
+                        }
+                        .controlSize(.small)
+                    }
+                }
             }
             .formStyle(.grouped)
             .frame(minWidth: 320, idealWidth: 360, maxWidth: 420)
             .onChange(of: model.activeDocument) { _, _ in
                 model.recompileDesigner()
             }
+            .onChange(of: model.previewState) { _, _ in
+                model.recompileDesigner()
+            }
         }
         .navigationTitle(String(localized: "Designer"))
+    }
+
+    private func rgbBinding(_ keyPath: WritableKeyPath<DialDocument, ApexWatchKit.RGBColor>) -> Binding<Color> {
+        Binding(
+            get: {
+                let c = model.activeDocument[keyPath: keyPath]
+                return Color(red: c.r, green: c.g, blue: c.b)
+            },
+            set: { newColor in
+                let ns = NSColor(newColor).usingColorSpace(.sRGB) ?? NSColor.white
+                model.activeDocument[keyPath: keyPath] = ApexWatchKit.RGBColor(
+                    r: Double(ns.redComponent),
+                    g: Double(ns.greenComponent),
+                    b: Double(ns.blueComponent)
+                )
+            }
+        )
     }
 }

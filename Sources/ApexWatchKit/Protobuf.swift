@@ -123,6 +123,27 @@ public enum Protobuf {
             }
         }.joined(separator: "\n")
     }
+
+    public static func inlineSummary(_ data: Data) -> String {
+        let fields = decode(data)
+        if fields.isEmpty { return data.isEmpty ? "(empty)" : "[\(data.count)B]" }
+        return fields.map { f in
+            switch f.value {
+            case .varint(let v):
+                return "f\(f.number)=\(v)"
+            case .fixed64(let d):
+                return "f\(f.number)=\(d.hexString)"
+            case .fixed32(let d):
+                return "f\(f.number)=\(d.hexString)"
+            case .bytes(let d):
+                let printable = !d.isEmpty && d.count <= 32 && d.allSatisfy { $0 >= 0x20 && $0 < 0x7F }
+                if printable, let s = String(data: d, encoding: .utf8) {
+                    return "f\(f.number)=\"\(s)\""
+                }
+                return "f\(f.number)=[\(d.count)B]"
+            }
+        }.joined(separator: ", ")
+    }
 }
 
 public extension Data {

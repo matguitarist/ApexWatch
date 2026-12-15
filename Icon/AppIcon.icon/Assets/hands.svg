@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Hour hand pointing toward 10 o'clock (filled rounded pill rotated -52 deg around 512,512) -->
+  <g transform="rotate(-52 512 512)">
+    <rect x="488" y="344" width="48" height="192" rx="24" fill="#FFFFFF"/>
+  </g>
+  <!-- Minute hand pointing toward 2 o'clock (filled rounded pill rotated +52 deg around 512,512) -->
+  <g transform="rotate(52 512 512)">
+    <rect x="492" y="292" width="40" height="240" rx="20" fill="#FFFFFF"/>
+  </g>
+  <!-- Center pivot cap -->
+  <circle cx="512" cy="512" r="42" fill="#FFFFFF"/>
+</svg>

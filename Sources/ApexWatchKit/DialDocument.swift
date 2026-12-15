@@ -65,6 +65,85 @@ public enum HandStyle: String, Codable, CaseIterable, Sendable, Identifiable {
     public var id: String { rawValue }
 }
 
+public struct DialPreviewState: Equatable, Sendable {
+    public var hour: Int
+    public var minute: Int
+    public var weekday: Int
+    public var day: Int
+    public var battery: Int
+    public var heartRate: Int
+    public var steps: Int
+    public var calories: Int
+
+    public init(
+        hour: Int = 10,
+        minute: Int = 9,
+        weekday: Int = 1,
+        day: Int = 14,
+        battery: Int = 82,
+        heartRate: Int = 72,
+        steps: Int = 8420,
+        calories: Int = 340
+    ) {
+        self.hour = hour
+        self.minute = minute
+        self.weekday = weekday
+        self.day = day
+        self.battery = battery
+        self.heartRate = heartRate
+        self.steps = steps
+        self.calories = calories
+    }
+
+    public static let `default` = DialPreviewState()
+
+    public var totalMinutes: Int {
+        get { hour * 60 + minute }
+        set {
+            let clamped = max(0, min(1439, newValue))
+            hour = clamped / 60
+            minute = clamped % 60
+        }
+    }
+
+    public var formattedTime: String {
+        String(format: "%02d:%02d", hour, minute)
+    }
+
+    public var hourDigits: [Int] {
+        let h12 = hour % 12 == 0 ? 12 : hour % 12
+        return [h12 / 10, h12 % 10]
+    }
+
+    public var minuteDigits: [Int] {
+        [minute / 10, minute % 10]
+    }
+
+    public var dayDigits: [Int] {
+        [day / 10, day % 10]
+    }
+
+    public var batteryIndex: Int {
+        max(0, min(5, Int((Double(battery) / 100.0 * 5.0).rounded())))
+    }
+
+    public var hourAngleDeg: CGFloat {
+        let h = Double(hour % 12) + Double(minute) / 60.0
+        return CGFloat(h * 30.0)
+    }
+
+    public var minuteAngleDeg: CGFloat {
+        CGFloat(Double(minute) * 6.0)
+    }
+
+    public var isPM: Bool { hour >= 12 }
+
+    public func digits(of value: Int) -> [Int] {
+        let s = String(max(0, value))
+        return s.compactMap { $0.wholeNumberValue }
+    }
+}
+
 public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var name: String
@@ -72,6 +151,8 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
     public var accent: RGBColor
     public var digitColor: RGBColor
     public var backgroundTint: RGBColor
+    public var backgroundImageData: Data?
+    public var backgroundDim: Double
     public var showBattery: Bool
     public var showWeekday: Bool
     public var showDate: Bool
@@ -88,6 +169,8 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         accent: RGBColor = .iceBlue,
         digitColor: RGBColor = .pureWhite,
         backgroundTint: RGBColor = .pureBlack,
+        backgroundImageData: Data? = nil,
+        backgroundDim: Double = 0.45,
         showBattery: Bool = true,
         showWeekday: Bool = true,
         showDate: Bool = true,
@@ -103,6 +186,8 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         self.accent = accent
         self.digitColor = digitColor
         self.backgroundTint = backgroundTint
+        self.backgroundImageData = backgroundImageData
+        self.backgroundDim = backgroundDim
         self.showBattery = showBattery
         self.showWeekday = showWeekday
         self.showDate = showDate
@@ -111,6 +196,33 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         self.showCalories = showCalories
         self.handStyle = handStyle
         self.modified = modified
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, style, accent, digitColor, backgroundTint
+        case backgroundImageData, backgroundDim
+        case showBattery, showWeekday, showDate, showHeartRate, showSteps, showCalories
+        case handStyle, modified
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        style = try c.decode(DialStyle.self, forKey: .style)
+        accent = try c.decode(RGBColor.self, forKey: .accent)
+        digitColor = try c.decode(RGBColor.self, forKey: .digitColor)
+        backgroundTint = try c.decode(RGBColor.self, forKey: .backgroundTint)
+        backgroundImageData = try c.decodeIfPresent(Data.self, forKey: .backgroundImageData)
+        backgroundDim = try c.decodeIfPresent(Double.self, forKey: .backgroundDim) ?? 0.45
+        showBattery = try c.decode(Bool.self, forKey: .showBattery)
+        showWeekday = try c.decode(Bool.self, forKey: .showWeekday)
+        showDate = try c.decode(Bool.self, forKey: .showDate)
+        showHeartRate = try c.decode(Bool.self, forKey: .showHeartRate)
+        showSteps = try c.decode(Bool.self, forKey: .showSteps)
+        showCalories = try c.decode(Bool.self, forKey: .showCalories)
+        handStyle = try c.decode(HandStyle.self, forKey: .handStyle)
+        modified = try c.decode(Date.self, forKey: .modified)
     }
 
     public static let presets: [DialDocument] = [
@@ -124,7 +236,7 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         DialDocument(name: "Minimalist", style: .minimalist, accent: .iceBlue, digitColor: .pureWhite, backgroundTint: .pureBlack, showHeartRate: false, showSteps: false, showCalories: false, handStyle: .hollow),
     ]
 
-    public func compile() -> GeneratedDial {
-        AppleDials.build(from: self)
+    public func compile(preview: DialPreviewState = .default) -> GeneratedDial {
+        AppleDials.build(from: self, preview: preview)
     }
 }

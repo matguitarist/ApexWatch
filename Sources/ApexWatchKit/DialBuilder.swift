@@ -232,6 +232,103 @@ public enum DialBinary {
         result.append(assetPool)
         return result
     }
+
+    public struct InspectedDial: @unchecked Sendable {
+        public let dialID: String
+        public let totalBytes: Int
+        public let layerTypes: [UInt8]
+        public let previewWidth: Int
+        public let previewHeight: Int
+        public let previewImage: CGImage?
+        public let rawData: Data
+    }
+
+    public enum InspectError: Error, LocalizedError {
+        case tooSmall
+        case tooLarge(Int)
+        case invalidHeader
+
+        public var errorDescription: String? {
+            switch self {
+            case .tooSmall: return "File is too small to be a valid watchface binary."
+            case .tooLarge(let bytes): return "Watchface is \(bytes / 1024) KB, exceeding the 512 KB flash limit."
+            case .invalidHeader: return "Unrecognized watchface header or preview bitmap."
+            }
+        }
+    }
+
+    public static func inspect(_ data: Data) throws -> InspectedDial {
+        guard data.count >= headerSize + 4 else { throw InspectError.tooSmall }
+        guard data.count <= maxFlashBytes else { throw InspectError.tooLarge(data.count) }
+
+        let bytes = [UInt8](data)
+        let addr = UInt32(bytes[0]) | (UInt32(bytes[1]) << 8) | (UInt32(bytes[2]) << 16) | (UInt32(bytes[3]) << 24)
+        // Official dials use 0x06A00000 or similar 0x06xxxxxx flash base
+        guard (addr & 0xFF000000) == 0x06000000 || addr == 0 else {
+            throw InspectError.invalidHeader
+        }
+
+        let idSlice = bytes[0x006C..<0x008C].prefix { $0 != 0 }
+        let dialID = String(bytes: idSlice, encoding: .utf8) ?? ""
+        let layerTypes = Array(bytes[0x0090..<0x00B8].prefix { $0 != 0 })
+
+        let p = headerSize
+        let hdr = UInt32(bytes[p]) | (UInt32(bytes[p + 1]) << 8) | (UInt32(bytes[p + 2]) << 16) | (UInt32(bytes[p + 3]) << 24)
+        let cf = hdr & 0x1F
+        let pw = Int((hdr >> 10) & 0x7FF)
+        let ph = Int((hdr >> 21) & 0x7FF)
+        guard pw > 0, ph > 0, pw <= 400, ph <= 400, (cf == 4 || cf == 5) else {
+            throw InspectError.invalidHeader
+        }
+
+        let bpp = (cf == 5) ? 3 : 2
+        let pixStart = p + 4
+        guard pixStart + pw * ph * bpp <= bytes.count else {
+            throw InspectError.invalidHeader
+        }
+
+        var rgba = [UInt8](repeating: 0, count: pw * ph * 4)
+        for i in 0..<(pw * ph) {
+            let src = pixStart + i * bpp
+            let hi = UInt16(bytes[src])
+            let lo = UInt16(bytes[src + 1])
+            let rgb565 = (hi << 8) | lo
+            let r = Int(((rgb565 >> 11) & 0x1F) * 255 / 31)
+            let g = Int(((rgb565 >> 5) & 0x3F) * 255 / 63)
+            let b = Int((rgb565 & 0x1F) * 255 / 31)
+            let a = (cf == 5) ? Int(bytes[src + 2]) : 255
+            rgba[i * 4]     = UInt8((r * a) / 255)
+            rgba[i * 4 + 1] = UInt8((g * a) / 255)
+            rgba[i * 4 + 2] = UInt8((b * a) / 255)
+            rgba[i * 4 + 3] = UInt8(a)
+        }
+
+        let cs = CGColorSpaceCreateDeviceRGB()
+        var cgImg: CGImage?
+        rgba.withUnsafeMutableBytes { raw in
+            if let ctx = CGContext(
+                data: raw.baseAddress,
+                width: pw,
+                height: ph,
+                bitsPerComponent: 8,
+                bytesPerRow: pw * 4,
+                space: cs,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) {
+                cgImg = ctx.makeImage()
+            }
+        }
+
+        return InspectedDial(
+            dialID: dialID,
+            totalBytes: data.count,
+            layerTypes: layerTypes,
+            previewWidth: pw,
+            previewHeight: ph,
+            previewImage: cgImg,
+            rawData: data
+        )
+    }
 }
 
 // MARK: - CoreGraphics Drawing Helpers

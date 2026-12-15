@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Watch case outer rounded rect minus inner rounded rect (filled bezel ring, even-odd) -->
+  <path fill="#FFFFFF" fill-rule="evenodd" d="
+    M 380 184 H 644 A 132 132 0 0 1 776 316 V 708 A 132 132 0 0 1 644 840 H 380 A 132 132 0 0 1 248 708 V 316 A 132 132 0 0 1 380 184 Z
+    M 392 252 H 632 A 76 76 0 0 1 708 328 V 696 A 76 76 0 0 1 632 772 H 392 A 76 76 0 0 1 316 696 V 328 A 76 76 0 0 1 392 252 Z
+  "/>
+  <!-- Side crown pill -->
+  <rect x="794" y="376" width="54" height="148" rx="27" fill="#FFFFFF"/>
+  <!-- Subtle cardinal hour pills inside the dial -->
+  <rect x="494" y="284" width="36" height="64" rx="18" fill="#FFFFFF"/>
+  <rect x="494" y="676" width="36" height="64" rx="18" fill="#FFFFFF"/>
+  <rect x="348" y="494" width="56" height="36" rx="18" fill="#FFFFFF"/>
+  <rect x="620" y="494" width="56" height="36" rx="18" fill="#FFFFFF"/>
+</svg>

@@ -5,6 +5,7 @@ struct WatchPage: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
                 PageHeader(
@@ -82,6 +83,50 @@ struct WatchPage: View {
                                 infoRow(String(localized: "Sport"), "\(g.sportSeconds / 60) min")
                                 infoRow(String(localized: "Sleep"), "\(g.sleepSeconds / 3600) h")
                             }
+                        }
+
+                        Card {
+                            HStack {
+                                Label(String(localized: "Display & Alerts"), systemImage: "sun.max")
+                                    .font(.headline)
+                                Spacer()
+                                Button(String(localized: "Apply")) {
+                                    model.applyWatchSettings()
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled(model.isBusy)
+                            }
+                            HStack {
+                                Text(String(localized: "Brightness"))
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Slider(
+                                    value: Binding(
+                                        get: { Double(model.screenBrightness.level) },
+                                        set: { model.screenBrightness.level = Int($0) }
+                                    ),
+                                    in: 10...100,
+                                    step: 5
+                                )
+                                .frame(width: 112)
+                                Text("\(model.screenBrightness.level)%")
+                                    .font(.callout.monospacedDigit())
+                                    .frame(width: 40, alignment: .trailing)
+                            }
+                            Picker(String(localized: "Screen Timeout"), selection: $model.screenTimeout.seconds) {
+                                Text(String(localized: "5 s")).tag(5)
+                                Text(String(localized: "10 s")).tag(10)
+                                Text(String(localized: "15 s")).tag(15)
+                                Text(String(localized: "20 s")).tag(20)
+                                Text(String(localized: "30 s")).tag(30)
+                            }
+                            Picker(String(localized: "Active Dial Slot"), selection: $model.dialSlot.index) {
+                                ForEach(1...6, id: \.self) { slot in
+                                    Text(String(localized: "Slot \(slot)")).tag(slot)
+                                }
+                            }
+                            Toggle(String(localized: "HR Alert (\(model.hrAlert.minBpm)–\(model.hrAlert.maxBpm) BPM)"), isOn: $model.hrAlert.enabled)
                         }
                     }
                     .gridProbe("watch-cards", area: "detail")

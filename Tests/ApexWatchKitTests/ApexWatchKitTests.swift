@@ -63,3 +63,47 @@ import Testing
     #expect(minBin.count < fullBin.count)
     #expect(minBin.count <= DialBinary.maxFlashBytes)
 }
+
+@Test func dialBinaryInspectRoundTripsAndRejectsBadData() throws {
+    let compiled = DialDocument.presets[0].compile().binary
+    let inspected = try DialBinary.inspect(compiled)
+    #expect(inspected.totalBytes == compiled.count)
+    #expect(inspected.previewWidth == 160)
+    #expect(inspected.previewHeight == 186)
+    #expect(inspected.previewImage != nil)
+    #expect(!inspected.layerTypes.isEmpty)
+
+    #expect(throws: DialBinary.InspectError.self) {
+        _ = try DialBinary.inspect(Data([0x01, 0x02, 0x03]))
+    }
+    #expect(throws: DialBinary.InspectError.self) {
+        _ = try DialBinary.inspect(Data(count: DialBinary.maxFlashBytes + 16))
+    }
+}
+
+@Test func watchSettingsFramesRoundTrip() {
+    let b = ScreenBrightness(level: 85)
+    let bf = b.encodeFrame()
+    #expect(bf.msgId == 7)
+    #expect(ScreenBrightness(protobuf: bf.payload) == b)
+
+    let t = ScreenTimeout(seconds: 15)
+    let tf = t.encodeFrame()
+    #expect(tf.msgId == 8)
+    #expect(ScreenTimeout(protobuf: tf.payload) == t)
+
+    let hr = HeartRateAlert(enabled: true, maxBpm: 170, minBpm: 45)
+    let hrf = hr.encodeFrame()
+    #expect(hrf.msgId == 26)
+    #expect(HeartRateAlert(protobuf: hrf.payload) == hr)
+
+    let slot = DialSlot(index: 3)
+    let sf = slot.encodeFrame()
+    #expect(sf.msgId == 53)
+    #expect(DialSlot(protobuf: sf.payload) == slot)
+
+    let goals = DailyGoals(steps: 10000, calories: 600000, distanceMeters: 8000, sportSeconds: 2400, sleepSeconds: 28800)
+    let gf = goals.encodeFrame()
+    #expect(gf.msgId == 15)
+    #expect(DailyGoals(protobuf: gf.payload) == goals)
+}
