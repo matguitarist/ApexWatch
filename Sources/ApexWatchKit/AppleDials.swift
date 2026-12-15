@@ -101,7 +101,7 @@ public enum AppleDials {
         let ampmCtxs = ["AM", "PM"].map { DialGFX.renderText($0, width: 28, height: 16, font: ampmFont, color: CGColor(red: 0.65, green: 0.70, blue: 0.78, alpha: 1)) }
         let ampmImgs = ampmCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
-        let battCtxs = DialGFX.renderBatteryIcons(width: 28, height: 14)
+        let battCtxs = DialGFX.renderBatteryIcons(width: 28, height: 14, accent: doc.accent.cgColor)
         let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
         let statFont = DialGFX.systemFont(size: 16, weight: .bold, design: .rounded)
@@ -218,7 +218,7 @@ public enum AppleDials {
         let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: topFont, color: digitColor) }
         let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
-        let battCtxs = DialGFX.renderBatteryIcons(width: 28, height: 14)
+        let battCtxs = DialGFX.renderBatteryIcons(width: 28, height: 14, accent: doc.accent.cgColor)
         let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
         let statFont = DialGFX.systemFont(size: 16, weight: .bold, design: .monospaced)
@@ -341,7 +341,7 @@ public enum AppleDials {
         let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 10, height: 16, font: dateFont, color: cream) }
         let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
-        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12)
+        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12, accent: doc.accent.cgColor)
         let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
         let (hourCtx, minCtx, secCtx) = makeAnalogHands(hollow: doc.handStyle == .hollow, secondColor: accent, hourFill: cream)
@@ -457,7 +457,7 @@ public enum AppleDials {
             DialGFX.drawSprite(stepsLbl, into: bg, x: bottomCenter.x - 21, y: bottomCenter.y + 8)
         }
 
-        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12)
+        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12, accent: doc.accent.cgColor)
         let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
 
         let topFont = DialGFX.systemFont(size: 18, weight: .semibold, design: .rounded)

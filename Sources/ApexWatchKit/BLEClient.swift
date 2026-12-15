@@ -18,10 +18,19 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
     private var onFrame: ((String, EAFrame) -> Void)?
     private var onRawPacket: ((String, Data) -> Void)?
     private var onError: ((String) -> Void)?
+    private var onDisconnect: ((String?) -> Void)?
     private var scanTimeout: DispatchWorkItem?
+
+    public var isReady: Bool {
+        readyFired && peripheral?.state == .connected
+    }
 
     public override init() {
         super.init()
+    }
+
+    public func setFrameHandler(_ handler: @escaping (String, EAFrame) -> Void) {
+        self.onFrame = handler
     }
 
     public func connect(
@@ -29,12 +38,18 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         onReady: @escaping () -> Void,
         onFrame: @escaping (String, EAFrame) -> Void,
         onRawPacket: ((String, Data) -> Void)? = nil,
+        onDisconnect: ((String?) -> Void)? = nil,
         onError: @escaping (String) -> Void
     ) {
         self.onReady = onReady
         self.onFrame = onFrame
         self.onRawPacket = onRawPacket
+        self.onDisconnect = onDisconnect
         self.onError = onError
+        self.readyFired = false
+        self.pendingServices = 0
+        self.pendingNotify = 0
+        self.rxBuffers = [:]
         central = CBCentralManager(delegate: self, queue: nil)
 
         let work = DispatchWorkItem { [weak self] in
@@ -80,9 +95,11 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
 
     public func disconnect() {
         scanTimeout?.cancel()
+        readyFired = false
         if let p = peripheral {
             central.cancelPeripheralConnection(p)
         }
+        peripheral = nil
     }
 
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -123,7 +140,14 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
     }
 
     public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        readyFired = false
         onError?("Failed to connect: \(error?.localizedDescription ?? "unknown")")
+    }
+
+    public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        readyFired = false
+        self.peripheral = nil
+        onDisconnect?(error?.localizedDescription)
     }
 
     public func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {

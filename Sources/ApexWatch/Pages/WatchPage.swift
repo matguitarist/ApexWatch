@@ -23,6 +23,14 @@ struct WatchPage: View {
                     }
                     .buttonStyle(.bordered)
                     .disabled(model.isBusy)
+
+                    if model.connectionState == .connected {
+                        Button(String(localized: "Disconnect")) {
+                            model.disconnectWatch()
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(model.isBusy)
+                    }
                 }
 
                 if let banner = model.statusBanner {

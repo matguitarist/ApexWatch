@@ -88,6 +88,8 @@ final class AppModel {
     var uploadProgress: UploadProgress?
 
     private var bleClient: ApexBLEClient?
+    private var keepAliveTimer: Timer?
+    private var activeFrameHandler: ((String, EAFrame) -> Void)?
 
     var isBusy: Bool {
         connectionState == .connecting || uploadProgress != nil
@@ -191,31 +193,101 @@ final class AppModel {
         }
     }
 
-    // MARK: - Live BLE Operations
+    // MARK: - Live BLE Operations (Persistent Connection)
 
-    func refreshWatchInfo() {
-        guard !Store.isOverridden else { return }
+    private func ensureConnected(onReady: @escaping (ApexBLEClient) -> Void) {
+        if let client = bleClient, client.isReady {
+            onReady(client)
+            return
+        }
         connectionState = .connecting
         statusBanner = nil
         let client = ApexBLEClient()
         bleClient = client
-        let queries: [UInt64] = [3, 9, 5, 4, 15]
-        var idx = 0
-
-        func next() {
-            if idx >= queries.count {
-                connectionState = .connected
-                store.log.post(.info, "Watch info refreshed", source: "BLE")
-                client.disconnect()
-                return
-            }
-            client.send(.getRequest(targetMsgId: queries[idx]))
-            idx += 1
-        }
-
         client.connect(
-            onReady: { next() },
+            onReady: { [weak self] in
+                guard let self else { return }
+                self.connectionState = .connected
+                self.startKeepAlive()
+                self.store.log.post(.info, "Connected to Apex Fit PLUS (persistent BLE link)", source: "BLE")
+                onReady(client)
+            },
             onFrame: { [weak self] channel, frame in
+                guard let self else { return }
+                if channel == "8801" && frame.msgId == 9 {
+                    self.batteryInfo = BatteryInfo(protobuf: frame.payload)
+                }
+                self.activeFrameHandler?(channel, frame)
+            },
+            onDisconnect: { [weak self] reason in
+                guard let self else { return }
+                self.stopKeepAlive()
+                self.uploadProgress = nil
+                self.activeFrameHandler = nil
+                if let reason {
+                    self.connectionState = .error(reason)
+                    self.store.log.post(.warning, "Disconnected: \(reason)", source: "BLE")
+                } else {
+                    self.connectionState = .disconnected
+                    self.store.log.post(.info, "Disconnected from watch", source: "BLE")
+                }
+            },
+            onError: { [weak self] err in
+                guard let self else { return }
+                self.stopKeepAlive()
+                self.uploadProgress = nil
+                self.activeFrameHandler = nil
+                self.connectionState = .error(err)
+                self.statusBanner = err
+                self.store.log.post(.error, err, source: "BLE")
+            }
+        )
+    }
+
+    private func startKeepAlive() {
+        stopKeepAlive()
+        // Gentle battery poll every 30s keeps the watch BLE link alive (like ApexWear)
+        keepAliveTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, let client = self.bleClient, client.isReady, self.uploadProgress == nil else { return }
+                client.send(.getRequest(targetMsgId: 9))
+            }
+        }
+    }
+
+    private func stopKeepAlive() {
+        keepAliveTimer?.invalidate()
+        keepAliveTimer = nil
+    }
+
+    func disconnectWatch() {
+        stopKeepAlive()
+        activeFrameHandler = nil
+        uploadProgress = nil
+        bleClient?.disconnect()
+        bleClient = nil
+        connectionState = .disconnected
+    }
+
+    func refreshWatchInfo() {
+        guard !Store.isOverridden else { return }
+        ensureConnected { [weak self] client in
+            guard let self else { return }
+            let queries: [UInt64] = [3, 9, 5, 4, 15]
+            var idx = 0
+
+            @MainActor func next() {
+                if idx >= queries.count {
+                    self.activeFrameHandler = nil
+                    self.connectionState = .connected
+                    self.store.log.post(.info, "Watch info refreshed", source: "BLE")
+                    return
+                }
+                client.send(.getRequest(targetMsgId: queries[idx]))
+                idx += 1
+            }
+
+            self.activeFrameHandler = { [weak self] channel, frame in
                 guard let self, channel == "8801" else { return }
                 switch frame.msgId {
                 case 3:  self.watchInfo = WatchInfo(protobuf: frame.payload)
@@ -226,12 +298,9 @@ final class AppModel {
                 default: break
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { next() }
-            },
-            onError: { [weak self] err in
-                self?.connectionState = .error(err)
-                self?.store.log.post(.error, err, source: "BLE")
             }
-        )
+            next()
+        }
     }
 
     func syncMacTime() {
@@ -240,25 +309,18 @@ final class AppModel {
             statusBanner = String(localized: "Time synced.")
             return
         }
-        connectionState = .connecting
         let now = WatchTime(date: Date())
-        let client = ApexBLEClient()
-        bleClient = client
-        client.connect(
-            onReady: { client.send(now.encodeFrame()) },
-            onFrame: { [weak self] channel, _ in
+        ensureConnected { [weak self] client in
+            guard let self else { return }
+            self.activeFrameHandler = { [weak self] channel, _ in
                 guard let self, channel == "8801" else { return }
+                self.activeFrameHandler = nil
                 self.watchTime = now
-                self.connectionState = .connected
                 self.statusBanner = String(localized: "Watch time synced to Mac.")
                 self.store.log.post(.info, "Synced time \(now.formatted)", source: "BLE")
-                client.disconnect()
-            },
-            onError: { [weak self] err in
-                self?.connectionState = .error(err)
-                self?.store.log.post(.error, err, source: "BLE")
             }
-        )
+            client.send(now.encodeFrame())
+        }
     }
 
     func pushDial(_ doc: DialDocument) {
@@ -275,33 +337,28 @@ final class AppModel {
             return
         }
 
-        let client = ApexBLEClient()
-        bleClient = client
+        ensureConnected { [weak self] client in
+            guard let self else { return }
 
-        func sendBlock(from offset: Int) {
-            guard offset < total else { return }
-            let blockEnd = min(offset + blockSize, total)
-            let chunkLen = client.maxWriteLength
-            var pos = offset
-            var step = 0
-            while pos < blockEnd {
-                let end = min(pos + chunkLen, blockEnd)
-                let slice = upload.payload.subdata(in: pos..<end)
-                let delay = Double(step) * 0.012
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    client.writeRaw9902(slice)
+            func sendBlock(from offset: Int) {
+                guard offset < total else { return }
+                let blockEnd = min(offset + blockSize, total)
+                let chunkLen = client.maxWriteLength
+                var pos = offset
+                var step = 0
+                while pos < blockEnd {
+                    let end = min(pos + chunkLen, blockEnd)
+                    let slice = upload.payload.subdata(in: pos..<end)
+                    let delay = Double(step) * 0.012
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        client.writeRaw9902(slice)
+                    }
+                    pos = end
+                    step += 1
                 }
-                pos = end
-                step += 1
             }
-        }
 
-        client.connect(
-            onReady: { [weak self] in
-                self?.uploadProgress?.statusText = String(localized: "Starting upload…")
-                client.send(upload.encodeStartFrame(), channel: "9901")
-            },
-            onFrame: { [weak self] channel, frame in
+            self.activeFrameHandler = { [weak self] channel, frame in
                 guard let self, channel == "9901", frame.msgId == 9000 else { return }
                 let resp = OTAResponse(protobuf: frame.payload)
                 switch resp.status {
@@ -317,24 +374,21 @@ final class AppModel {
                 case 5:
                     self.uploadProgress?.sentBytes = total
                     self.uploadProgress?.statusText = String(localized: "Applying on watch…")
+                    self.activeFrameHandler = nil
                     self.store.log.post(.info, "Pushed \(doc.name) (\(total) bytes, crc=0x\(String(format: "%04X", upload.crc16)))", source: "Dial")
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        client.disconnect()
                         self.uploadProgress = nil
                         self.statusBanner = String(localized: "\"\(doc.name)\" uploaded to watch.")
                     }
                 default:
-                    client.disconnect()
+                    self.activeFrameHandler = nil
                     self.uploadProgress = nil
                     self.statusBanner = String(localized: "Upload failed (status \(resp.status)).")
                 }
-            },
-            onError: { [weak self] err in
-                self?.uploadProgress = nil
-                self?.connectionState = .error(err)
-                self?.statusBanner = err
-                self?.store.log.post(.error, err, source: "Dial")
             }
-        )
+
+            self.uploadProgress?.statusText = String(localized: "Starting upload…")
+            client.send(upload.encodeStartFrame(), channel: "9901")
+        }
     }
 }

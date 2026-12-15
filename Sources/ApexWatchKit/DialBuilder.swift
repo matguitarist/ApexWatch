@@ -335,9 +335,11 @@ public enum DialGFX {
         CGImageDestinationFinalize(dest)
     }
 
-    public static func renderBatteryIcons(width: Int = 28, height: Int = 14) -> [CGContext] {
-        // 6 levels: 0 (critical red) .. 5 (full green)
+    public static func renderBatteryIcons(width: Int = 28, height: Int = 14, accent: CGColor? = nil) -> [CGContext] {
+        // 6 levels: 0 (critical red), 1 (low amber), 2..5 (accent or green)
         let fills: [CGFloat] = [0.08, 0.25, 0.45, 0.65, 0.85, 1.0]
+        let outlineColor = accent?.copy(alpha: 0.85) ?? CGColor(red: 0.72, green: 0.75, blue: 0.80, alpha: 0.9)
+        let normalFill = accent ?? CGColor(red: 0.20, green: 0.84, blue: 0.29, alpha: 1.0)
         return fills.enumerated().map { idx, frac in
             let ctx = makeContext(width: width, height: height)
             ctx.clear(CGRect(x: 0, y: 0, width: width, height: height))
@@ -345,11 +347,11 @@ public enum DialGFX {
             let bodyRect = CGRect(x: 1, y: 1, width: bodyW - 1, height: CGFloat(height - 2))
             let bodyPath = CGPath(roundedRect: bodyRect, cornerWidth: 3, cornerHeight: 3, transform: nil)
             ctx.addPath(bodyPath)
-            ctx.setStrokeColor(CGColor(red: 0.72, green: 0.75, blue: 0.80, alpha: 0.9))
+            ctx.setStrokeColor(outlineColor)
             ctx.setLineWidth(1.4)
             ctx.strokePath()
             // Cap
-            ctx.setFillColor(CGColor(red: 0.72, green: 0.75, blue: 0.80, alpha: 0.9))
+            ctx.setFillColor(outlineColor)
             ctx.fill(CGRect(x: bodyW + 1, y: CGFloat(height) / 2 - 2.5, width: 2.2, height: 5))
             // Inner fill
             let fillColor: CGColor
@@ -358,7 +360,7 @@ public enum DialGFX {
             } else if idx == 1 {
                 fillColor = CGColor(red: 1.0, green: 0.62, blue: 0.04, alpha: 1.0)
             } else {
-                fillColor = CGColor(red: 0.20, green: 0.84, blue: 0.29, alpha: 1.0)
+                fillColor = normalFill
             }
             let innerMax = bodyW - 5
             let innerW = max(2, innerMax * frac)

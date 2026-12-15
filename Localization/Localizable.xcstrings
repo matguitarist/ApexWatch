@@ -371,6 +371,16 @@
         }
       }
     },
+    "Disconnect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "fr": {
