@@ -1,6 +1,5 @@
 {
   "sourceLanguage": "en",
-  "version": "1.0",
   "strings": {
     "\"%@\" uploaded to watch.": {
       "localizations": {
@@ -362,6 +361,16 @@
         }
       }
     },
+    "Dial Accent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accent du cadran"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "fr": {
@@ -452,12 +461,32 @@
         }
       }
     },
+    "Hands": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiguilles"
+          }
+        }
+      }
+    },
     "Heart Rate (BPM)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fréquence cardiaque (BPM)"
+          }
+        }
+      }
+    },
+    "Hollow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creuses"
           }
         }
       }
@@ -628,6 +657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sommeil"
+          }
+        }
+      }
+    },
+    "Solid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleines"
           }
         }
       }
@@ -822,5 +861,6 @@
         }
       }
     }
-  }
+  },
+  "version": "1.0"
 }

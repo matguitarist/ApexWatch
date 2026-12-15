@@ -4,6 +4,10 @@ import SwiftUI
 struct DesignerPage: View {
     @Environment(AppModel.self) private var model
 
+    private static let accentSwatches: [ApexWatchKit.RGBColor] = [
+        .iceBlue, .ultraOrange, .coralRed, .mintGreen, .pureWhite,
+    ]
+
     var body: some View {
         @Bindable var model = model
         HSplitView {
@@ -78,8 +82,29 @@ struct DesignerPage: View {
                             Text(style.displayName).tag(style)
                         }
                     }
-                    .onChange(of: model.activeDocument.style) { _, _ in
-                        model.recompileDesigner()
+                    if model.activeDocument.style == .meridian || model.activeDocument.style == .california {
+                        Picker(String(localized: "Hands"), selection: $model.activeDocument.handStyle) {
+                            Text(String(localized: "Hollow")).tag(HandStyle.hollow)
+                            Text(String(localized: "Solid")).tag(HandStyle.solid)
+                        }
+                    }
+                    LabeledContent(String(localized: "Dial Accent")) {
+                        HStack(spacing: Space.sm) {
+                            ForEach(Self.accentSwatches, id: \.self) { swatch in
+                                Button {
+                                    model.activeDocument.accent = swatch
+                                } label: {
+                                    Circle()
+                                        .fill(Color(red: swatch.r, green: swatch.g, blue: swatch.b))
+                                        .frame(width: 20, height: 20)
+                                        .overlay(
+                                            Circle()
+                                                .strokeBorder(.primary, lineWidth: model.activeDocument.accent == swatch ? 2 : 0)
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
                 }
 
@@ -87,16 +112,18 @@ struct DesignerPage: View {
                     Toggle(String(localized: "Battery Icon"), isOn: $model.activeDocument.showBattery)
                     Toggle(String(localized: "Weekday"), isOn: $model.activeDocument.showWeekday)
                     Toggle(String(localized: "Date"), isOn: $model.activeDocument.showDate)
-                    Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate)
-                    Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps)
-                    Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)
-                }
-                .onChange(of: model.activeDocument) { _, _ in
-                    model.recompileDesigner()
+                    if model.activeDocument.style != .california {
+                        Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate)
+                        Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps)
+                        Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)
+                    }
                 }
             }
             .formStyle(.grouped)
             .frame(minWidth: 320, idealWidth: 360, maxWidth: 420)
+            .onChange(of: model.activeDocument) { _, _ in
+                model.recompileDesigner()
+            }
         }
         .navigationTitle(String(localized: "Designer"))
     }

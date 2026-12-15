@@ -47,3 +47,19 @@ import Testing
     let decoded = try JSONDecoder().decode(DialDocument.self, from: data)
     #expect(decoded == doc)
 }
+
+@Test func togglingComplicationsUpdatesCompiledDial() {
+    let full = DialDocument.presets[0] // Meridian with all complications on
+    var minimal = full
+    minimal.showBattery = false
+    minimal.showWeekday = false
+    minimal.showDate = false
+    minimal.showHeartRate = false
+    minimal.showSteps = false
+    minimal.showCalories = false
+
+    let fullBin = full.compile().binary
+    let minBin = minimal.compile().binary
+    #expect(minBin.count < fullBin.count)
+    #expect(minBin.count <= DialBinary.maxFlashBytes)
+}

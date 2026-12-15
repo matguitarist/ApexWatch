@@ -106,11 +106,6 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
     ]
 
     public func compile() -> GeneratedDial {
-        switch style {
-        case .meridian:   return AppleDials.buildMeridian()
-        case .modular:    return AppleDials.buildModular()
-        case .ultra:      return AppleDials.buildUltra()
-        case .california: return AppleDials.buildCalifornia()
-        }
+        AppleDials.build(from: self)
     }
 }
