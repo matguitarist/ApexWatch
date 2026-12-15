@@ -35,6 +35,10 @@ public enum DialStyle: String, Codable, CaseIterable, Sendable, Identifiable {
     case chronograph
     case activityDigital
     case minimalist
+    case galaxyUltra
+    case pixelConcentric
+    case garminSport
+    case retroDigital
 
     public var id: String { rawValue }
 
@@ -48,13 +52,19 @@ public enum DialStyle: String, Codable, CaseIterable, Sendable, Identifiable {
         case .chronograph:     "Chronograph"
         case .activityDigital: "Activity Digital"
         case .minimalist:      "Minimalist"
+        case .galaxyUltra:     "Galaxy Info"
+        case .pixelConcentric: "Pixel Concentric"
+        case .garminSport:     "Garmin Sport"
+        case .retroDigital:    "Retro Digital"
         }
     }
 
     public var isAnalog: Bool {
         switch self {
-        case .meridian, .california, .chronograph, .minimalist: return true
-        case .ultra, .modular, .numeralsDuo, .activityDigital:  return false
+        case .meridian, .california, .chronograph, .minimalist:
+            return true
+        case .ultra, .modular, .numeralsDuo, .activityDigital, .galaxyUltra, .pixelConcentric, .garminSport, .retroDigital:
+            return false
         }
     }
 }
@@ -234,6 +244,10 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         DialDocument(name: "Chronograph", style: .chronograph, accent: .ultraOrange, digitColor: .pureWhite, backgroundTint: .pureBlack, handStyle: .solid),
         DialDocument(name: "Activity Digital", style: .activityDigital, accent: .mintGreen, digitColor: .pureWhite, backgroundTint: .pureBlack),
         DialDocument(name: "Minimalist", style: .minimalist, accent: .iceBlue, digitColor: .pureWhite, backgroundTint: .pureBlack, showHeartRate: false, showSteps: false, showCalories: false, handStyle: .hollow),
+        DialDocument(name: "Galaxy Info", style: .galaxyUltra, accent: RGBColor(r: 0.22, g: 0.62, b: 1.0), digitColor: .pureWhite, backgroundTint: .pureBlack),
+        DialDocument(name: "Pixel Concentric", style: .pixelConcentric, accent: RGBColor(r: 0.56, g: 0.85, b: 0.62), digitColor: .pureWhite, backgroundTint: .pureBlack),
+        DialDocument(name: "Garmin Sport", style: .garminSport, accent: RGBColor(r: 0.98, g: 0.78, b: 0.14), digitColor: .pureWhite, backgroundTint: .pureBlack),
+        DialDocument(name: "Retro Digital", style: .retroDigital, accent: RGBColor(r: 0.30, g: 0.92, b: 0.68), digitColor: .pureWhite, backgroundTint: .pureBlack),
     ]
 
     public func compile(preview: DialPreviewState = .default) -> GeneratedDial {

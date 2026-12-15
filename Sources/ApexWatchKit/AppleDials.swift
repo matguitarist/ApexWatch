@@ -33,6 +33,10 @@ public enum AppleDials {
         case .chronograph:     return buildChronograph(doc: doc, preview: preview)
         case .activityDigital: return buildActivityDigital(doc: doc, preview: preview)
         case .minimalist:      return buildMinimalist(doc: doc, preview: preview)
+        case .galaxyUltra:     return buildGalaxyUltra(doc: doc, preview: preview)
+        case .pixelConcentric: return buildPixelConcentric(doc: doc, preview: preview)
+        case .garminSport:     return buildGarminSport(doc: doc, preview: preview)
+        case .retroDigital:    return buildRetroDigital(doc: doc, preview: preview)
         }
     }
 
@@ -924,6 +928,444 @@ public enum AppleDials {
 
         let bin = DialBinary.build(dialID: "9990009000000000001", preview: DialGFX.makePreview160x186(from: comp), layers: layers)
         return GeneratedDial(name: "apple_minimalist", binary: bin, preview: comp)
+    }
+
+    // MARK: - 9. Samsung Galaxy Watch Info Board
+
+    public static func buildGalaxyUltra(doc: DialDocument = DialDocument.presets[8], preview: DialPreviewState = .default) -> GeneratedDial {
+        let w = 240, h = 280
+        let accent = doc.accent.cgColor
+        let digitColor = doc.digitColor.cgColor
+        let bg = DialGFX.makeContext(width: w, height: h)
+        bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
+
+        // Galaxy-style subtle side arc / tick frame
+        let pill = CGPath(roundedRect: CGRect(x: 10, y: 10, width: 220, height: 260), cornerWidth: 36, cornerHeight: 36, transform: nil)
+        bg.addPath(pill)
+        bg.setStrokeColor(accent.copy(alpha: 0.30) ?? accent)
+        bg.setLineWidth(1.5)
+        bg.strokePath()
+
+        // Glowing accent divider under time
+        bg.setFillColor(accent)
+        let div = CGPath(roundedRect: CGRect(x: 44, y: 158, width: 152, height: 3), cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
+        bg.addPath(div)
+        bg.fillPath()
+
+        // Colon
+        bg.setFillColor(accent)
+        bg.fillEllipse(in: CGRect(x: 117, y: 98, width: 6, height: 6))
+        bg.fillEllipse(in: CGRect(x: 117, y: 120, width: 6, height: 6))
+
+        // 3 Galaxy Info Tiles along the bottom
+        let tileFont = DialGFX.systemFont(size: 10, weight: .bold, design: .default)
+        let tileFill = CGColor(red: 0.08, green: 0.10, blue: 0.14, alpha: 0.92)
+        let tiles: [(visible: Bool, x: CGFloat, label: String)] = [
+            (doc.showHeartRate, 16, "BPM"),
+            (doc.showSteps,     87, "STEPS"),
+            (doc.showCalories, 158, "KCAL"),
+        ]
+        for t in tiles where t.visible {
+            let r = CGPath(roundedRect: CGRect(x: t.x, y: 174, width: 66, height: 78), cornerWidth: 18, cornerHeight: 18, transform: nil)
+            bg.addPath(r)
+            bg.setFillColor(tileFill)
+            bg.fillPath()
+            bg.addPath(r)
+            bg.setStrokeColor(accent.copy(alpha: 0.45) ?? accent)
+            bg.setLineWidth(1.0)
+            bg.strokePath()
+            let l = DialGFX.renderText(t.label, width: 54, height: 14, font: tileFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: t.x + 6, y: 228)
+        }
+
+        let timeFont = DialGFX.systemFont(size: 62, weight: .semibold, design: .default)
+        let hrCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 42, height: 68, font: timeFont, color: digitColor) }
+        let hrImgs = hrCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let mnCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 42, height: 68, font: timeFont, color: accent) }
+        let mnImgs = mnCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let topFont = DialGFX.systemFont(size: 15, weight: .semibold, design: .default)
+        let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 42, height: 20, font: topFont, color: accent) }
+        let wkImgs = wkCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: topFont, color: accent) }
+        let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let battCtxs = DialGFX.renderBatteryIcons(width: 26, height: 12, accent: accent)
+        let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let statFont = DialGFX.systemFont(size: 15, weight: .bold, design: .default)
+        let statCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 10, height: 18, font: statFont, color: digitColor) }
+        let statImgs = statCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let comp = DialGFX.makeContext(width: w, height: h)
+        DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 26, y: 28) }
+        if doc.showDate {
+            let dx: CGFloat = doc.showWeekday ? 72 : 26
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 28)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 28)
+        }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 186, y: 32) }
+
+        DialGFX.drawSprite(hrCtxs[preview.hourDigits[0]], into: comp, x: 24, y: 74)
+        DialGFX.drawSprite(hrCtxs[preview.hourDigits[1]], into: comp, x: 68, y: 74)
+        DialGFX.drawSprite(mnCtxs[preview.minuteDigits[0]], into: comp, x: 130, y: 74)
+        DialGFX.drawSprite(mnCtxs[preview.minuteDigits[1]], into: comp, x: 174, y: 74)
+
+        if doc.showHeartRate { drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 49, y: 196, digitW: 10) }
+        if doc.showSteps { drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 196, digitW: 10) }
+        if doc.showCalories { drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 191, y: 196, digitW: 10) }
+
+        var layers: [DialLayer] = [
+            .background(LVGLImage.from(context: bg, hasAlpha: false)),
+            .slot(kind: .hourTens, x: 24, y: 74, images: Array(hrImgs.prefix(3))),
+            .slot(kind: .hourOnes, x: 68, y: 74, images: hrImgs),
+            .slot(kind: .minuteTens, x: 130, y: 74, images: Array(mnImgs.prefix(6))),
+            .slot(kind: .minuteOnes, x: 174, y: 74, images: mnImgs),
+        ]
+        if doc.showWeekday { layers.append(.slot(kind: .weekday, x: 26, y: 28, images: wkImgs)) }
+        if doc.showDate {
+            let dx = doc.showWeekday ? 72 : 26
+            layers.append(.slot(kind: .dayTens, x: dx, y: 28, images: dayImgs))
+            layers.append(.slot(kind: .dayOnes, x: dx + 12, y: 28, images: dayImgs))
+        }
+        if doc.showBattery { layers.append(.slot(kind: .batteryIcon, x: 186, y: 32, images: battImgs)) }
+        if doc.showHeartRate { layers.append(.counter(kind: .heartRate, x: 29, y: 196, boxW: 40, boxH: 18, digits: 3, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showSteps { layers.append(.counter(kind: .steps, x: 95, y: 196, boxW: 50, boxH: 18, digits: 5, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showCalories { layers.append(.counter(kind: .calories, x: 171, y: 196, boxW: 40, boxH: 18, digits: 4, align: 1, spacing: 0, images: statImgs)) }
+
+        let bin = DialBinary.build(dialID: "9990010000000000001", preview: DialGFX.makePreview160x186(from: comp), layers: layers)
+        return GeneratedDial(name: "galaxy_info", binary: bin, preview: comp)
+    }
+
+    // MARK: - 10. Google Pixel Watch Concentric
+
+    public static func buildPixelConcentric(doc: DialDocument = DialDocument.presets[9], preview: DialPreviewState = .default) -> GeneratedDial {
+        let w = 240, h = 280
+        let cx: CGFloat = 120, cy: CGFloat = 140
+        let accent = doc.accent.cgColor
+        let digitColor = doc.digitColor.cgColor
+        let bg = DialGFX.makeContext(width: w, height: h)
+        bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
+
+        // Concentric rings (Pixel Watch signature motif)
+        for (r, alpha) in [(CGFloat(106), 0.25), (CGFloat(84), 0.35), (CGFloat(62), 0.20)] {
+            bg.setStrokeColor(accent.copy(alpha: alpha) ?? accent)
+            bg.setLineWidth(1.5)
+            bg.strokeEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+        }
+        // 60 radial minute ticks along outer ring
+        for i in 0..<60 {
+            let angle = CGFloat(i) * (.pi * 2.0 / 60.0) - .pi / 2
+            let isMajor = (i % 5 == 0)
+            let r1: CGFloat = isMajor ? 96 : 101
+            let r2: CGFloat = 106
+            bg.beginPath()
+            bg.move(to: CGPoint(x: cx + cos(angle) * r1, y: cy + sin(angle) * r1))
+            bg.addLine(to: CGPoint(x: cx + cos(angle) * r2, y: cy + sin(angle) * r2))
+            bg.setStrokeColor(isMajor ? accent : CGColor(red: 0.45, green: 0.50, blue: 0.48, alpha: 0.55))
+            bg.setLineWidth(isMajor ? 2.4 : 1.0)
+            bg.setLineCap(.round)
+            bg.strokePath()
+        }
+
+        // Pixel Concentric horizontal time capsule
+        let capRect = CGRect(x: 20, y: 102, width: 200, height: 76)
+        let capPath = CGPath(roundedRect: capRect, cornerWidth: 38, cornerHeight: 38, transform: nil)
+        bg.addPath(capPath)
+        bg.setFillColor(CGColor(red: 0.04, green: 0.05, blue: 0.05, alpha: 0.94))
+        bg.fillPath()
+        bg.addPath(capPath)
+        bg.setStrokeColor(accent)
+        bg.setLineWidth(2.4)
+        bg.strokePath()
+
+        // Colon inside capsule
+        bg.setFillColor(accent)
+        bg.fillEllipse(in: CGRect(x: 117, y: 126, width: 6, height: 6))
+        bg.fillEllipse(in: CGRect(x: 117, y: 146, width: 6, height: 6))
+
+        // Bottom minimal stat strip labels
+        let tinyFont = DialGFX.systemFont(size: 10, weight: .semibold, design: .rounded)
+        if doc.showHeartRate {
+            let l = DialGFX.renderText("BPM", width: 32, height: 14, font: tinyFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 34, y: 244)
+        }
+        if doc.showSteps {
+            let l = DialGFX.renderText("STEPS", width: 42, height: 14, font: tinyFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 99, y: 244)
+        }
+        if doc.showCalories {
+            let l = DialGFX.renderText("KCAL", width: 36, height: 14, font: tinyFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 170, y: 244)
+        }
+
+        let timeFont = DialGFX.systemFont(size: 50, weight: .bold, design: .rounded)
+        let timeCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 34, height: 56, font: timeFont, color: digitColor) }
+        let timeImgs = timeCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let topFont = DialGFX.systemFont(size: 15, weight: .semibold, design: .rounded)
+        let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 42, height: 20, font: topFont, color: accent) }
+        let wkImgs = wkCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: topFont, color: accent) }
+        let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12, accent: accent)
+        let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let statFont = DialGFX.systemFont(size: 14, weight: .bold, design: .rounded)
+        let statCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 10, height: 16, font: statFont, color: digitColor) }
+        let statImgs = statCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let comp = DialGFX.makeContext(width: w, height: h)
+        DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 108, y: 12) }
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: doc.showDate ? 86 : 99, y: 66) }
+        if doc.showDate {
+            let dx: CGFloat = doc.showWeekday ? 130 : 108
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 66)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 66)
+        }
+
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 38, y: 112)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 74, y: 112)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 132, y: 112)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 168, y: 112)
+
+        if doc.showHeartRate { drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 50, y: 224, digitW: 10) }
+        if doc.showSteps { drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 224, digitW: 10) }
+        if doc.showCalories { drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 188, y: 224, digitW: 10) }
+
+        var layers: [DialLayer] = [
+            .background(LVGLImage.from(context: bg, hasAlpha: false)),
+            .slot(kind: .hourTens, x: 38, y: 112, images: Array(timeImgs.prefix(3))),
+            .slot(kind: .hourOnes, x: 74, y: 112, images: timeImgs),
+            .slot(kind: .minuteTens, x: 132, y: 112, images: Array(timeImgs.prefix(6))),
+            .slot(kind: .minuteOnes, x: 168, y: 112, images: timeImgs),
+        ]
+        if doc.showBattery { layers.append(.slot(kind: .batteryIcon, x: 108, y: 12, images: battImgs)) }
+        if doc.showWeekday { layers.append(.slot(kind: .weekday, x: doc.showDate ? 86 : 99, y: 66, images: wkImgs)) }
+        if doc.showDate {
+            let dx = doc.showWeekday ? 130 : 108
+            layers.append(.slot(kind: .dayTens, x: dx, y: 66, images: dayImgs))
+            layers.append(.slot(kind: .dayOnes, x: dx + 12, y: 66, images: dayImgs))
+        }
+        if doc.showHeartRate { layers.append(.counter(kind: .heartRate, x: 30, y: 224, boxW: 40, boxH: 16, digits: 3, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showSteps { layers.append(.counter(kind: .steps, x: 95, y: 224, boxW: 50, boxH: 16, digits: 5, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showCalories { layers.append(.counter(kind: .calories, x: 168, y: 224, boxW: 40, boxH: 16, digits: 4, align: 1, spacing: 0, images: statImgs)) }
+
+        let bin = DialBinary.build(dialID: "9990011000000000001", preview: DialGFX.makePreview160x186(from: comp), layers: layers)
+        return GeneratedDial(name: "pixel_concentric", binary: bin, preview: comp)
+    }
+
+    // MARK: - 11. Garmin Tactical Sport Data-Field
+
+    public static func buildGarminSport(doc: DialDocument = DialDocument.presets[10], preview: DialPreviewState = .default) -> GeneratedDial {
+        let w = 240, h = 280
+        let accent = doc.accent.cgColor
+        let digitColor = doc.digitColor.cgColor
+        let bg = DialGFX.makeContext(width: w, height: h)
+        bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
+
+        // Tactical horizontal accent header & footer bars
+        bg.setFillColor(accent)
+        bg.fill(CGRect(x: 12, y: 54, width: 216, height: 3))
+        bg.fill(CGRect(x: 12, y: 168, width: 216, height: 3))
+
+        // Vertical dividers in lower data field
+        bg.setFillColor(CGColor(red: 0.25, green: 0.28, blue: 0.32, alpha: 0.9))
+        bg.fill(CGRect(x: 84, y: 180, width: 1.5, height: 76))
+        bg.fill(CGRect(x: 156, y: 180, width: 1.5, height: 76))
+
+        // Bold square colon
+        bg.setFillColor(accent)
+        bg.fill(CGRect(x: 116, y: 94, width: 8, height: 8))
+        bg.fill(CGRect(x: 116, y: 122, width: 8, height: 8))
+
+        let lblFont = DialGFX.systemFont(size: 11, weight: .heavy, design: .monospaced)
+        if doc.showHeartRate {
+            let l = DialGFX.renderText("HR", width: 48, height: 14, font: lblFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 24, y: 184)
+        }
+        if doc.showSteps {
+            let l = DialGFX.renderText("STEPS", width: 54, height: 14, font: lblFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 93, y: 184)
+        }
+        if doc.showCalories {
+            let l = DialGFX.renderText("KCAL", width: 48, height: 14, font: lblFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 168, y: 184)
+        }
+
+        let timeFont = DialGFX.systemFont(size: 62, weight: .heavy, design: .monospaced)
+        let timeCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 44, height: 72, font: timeFont, color: digitColor) }
+        let timeImgs = timeCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let topFont = DialGFX.systemFont(size: 16, weight: .bold, design: .monospaced)
+        let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 42, height: 20, font: topFont, color: accent) }
+        let wkImgs = wkCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: topFont, color: accent) }
+        let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let battCtxs = DialGFX.renderBatteryIcons(width: 28, height: 14, accent: accent)
+        let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let statFont = DialGFX.systemFont(size: 16, weight: .bold, design: .monospaced)
+        let statCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: statFont, color: digitColor) }
+        let statImgs = statCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let comp = DialGFX.makeContext(width: w, height: h)
+        DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 18, y: 22) }
+        if doc.showDate {
+            let dx: CGFloat = doc.showWeekday ? 66 : 18
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 22)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 22)
+        }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 194, y: 26) }
+
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 20, y: 76)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 66, y: 76)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 130, y: 76)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 176, y: 76)
+
+        if doc.showHeartRate { drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 48, y: 214, digitW: 12) }
+        if doc.showSteps { drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 214, digitW: 12) }
+        if doc.showCalories { drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 192, y: 214, digitW: 12) }
+
+        var layers: [DialLayer] = [
+            .background(LVGLImage.from(context: bg, hasAlpha: false)),
+            .slot(kind: .hourTens, x: 20, y: 76, images: Array(timeImgs.prefix(3))),
+            .slot(kind: .hourOnes, x: 66, y: 76, images: timeImgs),
+            .slot(kind: .minuteTens, x: 130, y: 76, images: Array(timeImgs.prefix(6))),
+            .slot(kind: .minuteOnes, x: 176, y: 76, images: timeImgs),
+        ]
+        if doc.showWeekday { layers.append(.slot(kind: .weekday, x: 18, y: 22, images: wkImgs)) }
+        if doc.showDate {
+            let dx = doc.showWeekday ? 66 : 18
+            layers.append(.slot(kind: .dayTens, x: dx, y: 22, images: dayImgs))
+            layers.append(.slot(kind: .dayOnes, x: dx + 12, y: 22, images: dayImgs))
+        }
+        if doc.showBattery { layers.append(.slot(kind: .batteryIcon, x: 194, y: 26, images: battImgs)) }
+        if doc.showHeartRate { layers.append(.counter(kind: .heartRate, x: 24, y: 214, boxW: 48, boxH: 20, digits: 3, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showSteps { layers.append(.counter(kind: .steps, x: 90, y: 214, boxW: 60, boxH: 20, digits: 5, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showCalories { layers.append(.counter(kind: .calories, x: 168, y: 214, boxW: 48, boxH: 20, digits: 4, align: 1, spacing: 0, images: statImgs)) }
+
+        let bin = DialBinary.build(dialID: "9990012000000000001", preview: DialGFX.makePreview160x186(from: comp), layers: layers)
+        return GeneratedDial(name: "garmin_sport", binary: bin, preview: comp)
+    }
+
+    // MARK: - 12. Retro Digital (Casio / G-Shock Inspired LCD Frame)
+
+    public static func buildRetroDigital(doc: DialDocument = DialDocument.presets[11], preview: DialPreviewState = .default) -> GeneratedDial {
+        let w = 240, h = 280
+        let accent = doc.accent.cgColor
+        let digitColor = doc.digitColor.cgColor
+        let bg = DialGFX.makeContext(width: w, height: h)
+        bg.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        bg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        drawPhotoBackground(into: bg, doc: doc, width: w, height: h)
+
+        // Outer retro double-bezel frame
+        let outer = CGPath(roundedRect: CGRect(x: 10, y: 12, width: 220, height: 256), cornerWidth: 24, cornerHeight: 24, transform: nil)
+        bg.addPath(outer)
+        bg.setStrokeColor(accent.copy(alpha: 0.65) ?? accent)
+        bg.setLineWidth(2.0)
+        bg.strokePath()
+
+        let inner = CGPath(roundedRect: CGRect(x: 18, y: 22, width: 204, height: 236), cornerWidth: 16, cornerHeight: 16, transform: nil)
+        bg.addPath(inner)
+        bg.setFillColor(CGColor(red: 0.04, green: 0.07, blue: 0.06, alpha: 0.85))
+        bg.fillPath()
+        bg.addPath(inner)
+        bg.setStrokeColor(accent.copy(alpha: 0.25) ?? accent)
+        bg.setLineWidth(1.0)
+        bg.strokePath()
+
+        // Inner horizontal LCD rules
+        bg.setFillColor(accent.copy(alpha: 0.45) ?? accent)
+        bg.fill(CGRect(x: 26, y: 64, width: 188, height: 1.5))
+        bg.fill(CGRect(x: 26, y: 176, width: 188, height: 1.5))
+
+        // Square retro colon
+        bg.setFillColor(accent)
+        bg.fill(CGRect(x: 117, y: 104, width: 6, height: 6))
+        bg.fill(CGRect(x: 117, y: 128, width: 6, height: 6))
+
+        let tagFont = DialGFX.systemFont(size: 10, weight: .bold, design: .monospaced)
+        let hdr = DialGFX.renderText("APEX · CHRONO", width: 110, height: 14, font: tagFont, color: accent.copy(alpha: 0.75) ?? accent)
+        DialGFX.drawSprite(hdr, into: bg, x: 65, y: 154)
+
+        if doc.showHeartRate {
+            let l = DialGFX.renderText("BPM", width: 34, height: 14, font: tagFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 36, y: 228)
+        }
+        if doc.showSteps {
+            let l = DialGFX.renderText("STP", width: 34, height: 14, font: tagFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 103, y: 228)
+        }
+        if doc.showCalories {
+            let l = DialGFX.renderText("CAL", width: 34, height: 14, font: tagFont, color: accent)
+            DialGFX.drawSprite(l, into: bg, x: 170, y: 228)
+        }
+
+        let timeFont = DialGFX.systemFont(size: 56, weight: .bold, design: .monospaced)
+        let timeCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 40, height: 64, font: timeFont, color: digitColor) }
+        let timeImgs = timeCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let topFont = DialGFX.systemFont(size: 15, weight: .bold, design: .monospaced)
+        let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 40, height: 20, font: topFont, color: accent) }
+        let wkImgs = wkCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let dayCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 12, height: 20, font: topFont, color: accent) }
+        let dayImgs = dayCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+        let battCtxs = DialGFX.renderBatteryIcons(width: 24, height: 12, accent: accent)
+        let battImgs = battCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let statFont = DialGFX.systemFont(size: 14, weight: .bold, design: .monospaced)
+        let statCtxs = (0...9).map { DialGFX.renderText("\($0)", width: 10, height: 18, font: statFont, color: digitColor) }
+        let statImgs = statCtxs.map { LVGLImage.from(context: $0, hasAlpha: true) }
+
+        let comp = DialGFX.makeContext(width: w, height: h)
+        DialGFX.drawSprite(bg, into: comp, x: 0, y: 0)
+        if doc.showWeekday { DialGFX.drawSprite(wkCtxs[preview.weekday % 7], into: comp, x: 30, y: 34) }
+        if doc.showDate {
+            let dx: CGFloat = doc.showWeekday ? 74 : 30
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[0]], into: comp, x: dx, y: 34)
+            DialGFX.drawSprite(dayCtxs[preview.dayDigits[1]], into: comp, x: dx + 12, y: 34)
+        }
+        if doc.showBattery { DialGFX.drawSprite(battCtxs[preview.batteryIndex], into: comp, x: 186, y: 38) }
+
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[0]], into: comp, x: 28, y: 82)
+        DialGFX.drawSprite(timeCtxs[preview.hourDigits[1]], into: comp, x: 70, y: 82)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[0]], into: comp, x: 130, y: 82)
+        DialGFX.drawSprite(timeCtxs[preview.minuteDigits[1]], into: comp, x: 172, y: 82)
+
+        if doc.showHeartRate { drawCenteredDigits(preview.digits(of: preview.heartRate), sprites: statCtxs, into: comp, centerX: 53, y: 196, digitW: 10) }
+        if doc.showSteps { drawCenteredDigits(preview.digits(of: preview.steps), sprites: statCtxs, into: comp, centerX: 120, y: 196, digitW: 10) }
+        if doc.showCalories { drawCenteredDigits(preview.digits(of: preview.calories), sprites: statCtxs, into: comp, centerX: 187, y: 196, digitW: 10) }
+
+        var layers: [DialLayer] = [
+            .background(LVGLImage.from(context: bg, hasAlpha: false)),
+            .slot(kind: .hourTens, x: 28, y: 82, images: Array(timeImgs.prefix(3))),
+            .slot(kind: .hourOnes, x: 70, y: 82, images: timeImgs),
+            .slot(kind: .minuteTens, x: 130, y: 82, images: Array(timeImgs.prefix(6))),
+            .slot(kind: .minuteOnes, x: 172, y: 82, images: timeImgs),
+        ]
+        if doc.showWeekday { layers.append(.slot(kind: .weekday, x: 30, y: 34, images: wkImgs)) }
+        if doc.showDate {
+            let dx = doc.showWeekday ? 74 : 30
+            layers.append(.slot(kind: .dayTens, x: dx, y: 34, images: dayImgs))
+            layers.append(.slot(kind: .dayOnes, x: dx + 12, y: 34, images: dayImgs))
+        }
+        if doc.showBattery { layers.append(.slot(kind: .batteryIcon, x: 186, y: 38, images: battImgs)) }
+        if doc.showHeartRate { layers.append(.counter(kind: .heartRate, x: 33, y: 196, boxW: 40, boxH: 18, digits: 3, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showSteps { layers.append(.counter(kind: .steps, x: 95, y: 196, boxW: 50, boxH: 18, digits: 5, align: 1, spacing: 0, images: statImgs)) }
+        if doc.showCalories { layers.append(.counter(kind: .calories, x: 167, y: 196, boxW: 40, boxH: 18, digits: 4, align: 1, spacing: 0, images: statImgs)) }
+
+        let bin = DialBinary.build(dialID: "9990013000000000001", preview: DialGFX.makePreview160x186(from: comp), layers: layers)
+        return GeneratedDial(name: "retro_digital", binary: bin, preview: comp)
     }
 
     // MARK: - Shared Analog Hands Helper

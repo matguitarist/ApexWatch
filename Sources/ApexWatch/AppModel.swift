@@ -144,7 +144,7 @@ final class AppModel {
         hrAlert = HeartRateAlert(enabled: true, maxBpm: 165, minBpm: 45)
         dialSlot = DialSlot(index: 1)
         store.log.post(.info, "Connected to Apex Fit PLUS Smart Watch (AP0.1B1.0R0.3)", source: "BLE")
-        store.log.post(.info, "Compiled 8 built-in watchface presets", source: "Dial")
+        store.log.post(.info, "Compiled 12 built-in watchface presets", source: "Dial")
     }
 
     func rebuildPresetPreviews() {
