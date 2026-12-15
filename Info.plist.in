@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.mathieuares.apexwatch</string>
+<key>CFBundleName</key><string>ApexWatch</string>
+<key>CFBundleDisplayName</key><string>Apex Watch</string>
+<key>CFBundleExecutable</key><string>ApexWatch</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleIconName</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>__BUILD__</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>ApexWatch uses Bluetooth to connect to your Apex Fit PLUS smartwatch, sync time, and upload custom watchfaces.</string>
+<key>SUFeedURL</key><string>https://github.com/matguitarist/ApexWatch/releases/latest/download/appcast.xml</string>
+<key>SUPublicEDKey</key><string></string>
+<key>SUEnableInstallerLauncherService</key><false/>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
+</dict></plist>

@@ -1,0 +1,112 @@
+# ApexWatch Stories
+
+## M1 Core Loop (0.1.0)
+
+### S-001 Scaffold ApexWatch Mac app and ApexWatchKit
+As the user, I open ApexWatch on macOS and see a clean sidebar window with Watch, Gallery, Designer, and Log pages, while `ApexWatchKit` holds the shared BLE protocol and LVGL dial compiler.
+Screens: watch, gallery, designer, log, settings-general, settings-appearance, settings-updates
+Acceptance:
+- [unit] `ApexWatchKit` builds and passes unit tests for Protobuf, `EAFrame`, CRC-16/CCITT-FALSE, and `DialBinary`.
+- [self] Store opens in `/tmp`, writes a log line, and loads the built-in dial presets.
+- [snap] Light and dark snapshots for every sidebar page and Settings tab pass grid checks.
+Status: in_progress
+
+### S-002 Connect to Apex Fit PLUS and view live Watch Dashboard
+As the user, I click Connect on the Watch page to read live watch info (firmware, serial, MAC, display specs), battery %, clock, profile, goals, and HR alerts over BLE.
+Screens: watch
+Depends: S-001
+UX: Watch page shows a calm connection status card (Disconnected / Scanning / Connected) with a single Connect button, then grouped cards for Device, Battery & Time, Profile & Goals.
+Acceptance:
+- [unit] `WatchInfo`, `BatteryInfo`, `WatchTime`, `UserProfile`, and `DailyGoals` decode sample Protobuf payloads.
+- [live] Connects to a real Apex Fit PLUS over BLE and populates all fields.
+- [snap] Seeded Watch page renders cleanly in light and dark mode in English and French.
+Status: todo
+
+### S-003 One-click time sync from Watch Dashboard
+As the user, I click Sync Time on the Watch page to set the watch's clock and timezone to my Mac's current local time.
+Screens: watch
+Depends: S-002
+UX: Inline button beside the watch clock with a brief confirmation badge when the watch acknowledges `msg_id = 5`.
+Acceptance:
+- [unit] `WatchTime(date:timeZone:).encodeFrame()` produces a valid `msg_id = 5` frame for positive and negative UTC offsets.
+- [live] Syncs Mac local time to a real Apex Fit PLUS and verifies via `msg_id = 5` readback.
+Status: todo
+
+### S-004 Watchface Gallery with live previews and one-click BLE push
+As the user, I browse built-in Apple Watch–inspired faces (Modular, Ultra, California, Meridian) and my saved custom dials in a grid, and click Push to Watch to upload any dial over `0x9900` with a live progress bar.
+Screens: gallery
+Depends: S-001
+UX: Adaptive card grid with rounded `240 × 280` watch previews, KB size badge, and a Push button that turns into a determinate progress bar during upload.
+Acceptance:
+- [unit] All 4 built-in presets compile under 512 KB with even sprite dimensions and valid `0x06A00000` headers.
+- [snap] Gallery grid renders cleanly in light and dark mode with all 4 presets.
+- [live] Uploads a selected dial over `9901`/`9902` and reaches `status = 5`.
+Status: todo
+
+### S-005 Import and push any external `.bin` watchface
+As the user, I drop or pick an external `.bin` watchface file to inspect its layers, preview it, and push it to the watch.
+Screens: gallery
+Depends: S-004
+Acceptance:
+- [unit] Parser reads layer counts, preview bitmap, and size from a compiled `.bin` file.
+- [self] Importing a `.bin` validates size ≤ 512 KB and rejects malformed files cleanly.
+Status: todo
+
+## M2 Watchface Designer (0.2.0)
+
+### S-006 Interactive 240 × 280 Watchface Designer canvas
+As the user, I open the Designer page to edit a `DialDocument` on a live `240 × 280` preview canvas, choose a background (solid OLED, radial gradient, ticks/bezel, or photo), and see the live `KB / 512 KB` flash budget bar.
+Screens: designer
+Depends: S-004
+UX: Split layout—left `240 × 280` watch bezel canvas with simulated time/metrics toggle, right inspector with Background, Layers, and Properties sections, plus Save, Export `.bin`, and Push to Watch toolbar actions.
+Acceptance:
+- [unit] `DialDocument` round-trips through JSON and compiles via `DialBinary` under 512 KB.
+- [self] Creating, editing, and saving a custom `DialDocument` persists in the store and appears in Gallery.
+- [snap] Designer page renders cleanly in light and dark mode with no clipped inspector controls.
+Status: todo
+
+### S-007 Add, position, and style live complication & hand layers
+As the user, I add Digital Time, Analog Hands (solid or hollow), Weekday, Month, Day, Battery icon, Heart Rate, Steps, or Calories layers, drag or nudge their `(x, y)` coordinates, and customize font design, size, and color.
+Screens: designer
+Depends: S-006
+Acceptance:
+- [unit] Every layer kind serializes to valid `DialLayer` descriptors with even sprite dimensions.
+- [self] Adding, reordering, and deleting layers updates the compiled byte size immediately.
+- [live] A designer-created dial uploads and displays live metrics on the Apex Fit PLUS.
+Status: todo
+
+### S-008 Duplicate any preset into the Designer
+As the user, I click Customize on any Gallery preset (Modular, Ultra, California, Meridian) to open an editable copy in the Designer.
+Screens: gallery, designer
+Depends: S-007
+Acceptance:
+- [self] Duplicating a preset creates a new saved `DialDocument` without altering the built-in preset.
+Status: todo
+
+## M3 Watch Control & Polish (0.3.0)
+
+### S-009 Edit watch settings (brightness, timeout, HR alerts, goals)
+As the user, I adjust screen brightness (`msg_id = 7`), screen timeout (`msg_id = 8`), HR alert thresholds (`msg_id = 26`), and daily goals (`msg_id = 15`) from the Watch page.
+Screens: watch
+Depends: S-002
+Acceptance:
+- [unit] Encoders for `msg_id = 7, 8, 15, 26` round-trip with their decoders.
+- [live] Writing a setting updates the watch and reads back identically.
+Status: todo
+
+### S-010 Live BLE protocol monitor in Log / Watch inspector
+As the user, I toggle live packet monitoring to watch real-time `0x8800`/`0x9900` frames and decoded Protobuf fields directly in the app.
+Screens: log
+Depends: S-002
+Acceptance:
+- [self] BLE TX/RX frames log into `LogStore` and appear in the Log viewer.
+Status: todo
+
+### S-011 App icon and French localization pass
+As the user, I see a Liquid Glass app icon in the Dock and complete, natural French across every screen, button, and setting.
+Screens: watch, gallery, designer, log, settings-general, settings-appearance, settings-updates
+Depends: S-006
+Acceptance:
+- [self] `tools/l10n-check.sh` passes with zero missing French translations.
+- [snap] French light and dark snapshots show no clipped labels.
+Status: todo

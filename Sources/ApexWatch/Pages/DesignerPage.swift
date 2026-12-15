@@ -1,0 +1,103 @@
+import ApexWatchKit
+import SwiftUI
+
+struct DesignerPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        HSplitView {
+            // Left: Live 240x280 Watch Canvas + Flash Budget
+            VStack(spacing: Space.lg) {
+                Spacer(minLength: 0)
+
+                ZStack {
+                    RoundedRectangle(cornerRadius: Radius.card * 2, style: .continuous)
+                        .fill(.background.secondary)
+                        .frame(width: 268, height: 308)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Radius.card * 2, style: .continuous)
+                                .strokeBorder(.separator, lineWidth: 2)
+                        )
+
+                    if let img = model.designerPreviewImage {
+                        Image(nsImage: img)
+                            .resizable()
+                            .frame(width: 240, height: 280)
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                    }
+                }
+
+                // Flash budget meter
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    let kb = Double(model.compiledSizeBytes) / 1024.0
+                    let fraction = min(1.0, Double(model.compiledSizeBytes) / Double(DialBinary.maxFlashBytes))
+                    HStack {
+                        Text(String(localized: "Flash Budget"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text(String(format: "%.1f / 512 KB", kb))
+                            .font(.callout.monospacedDigit())
+                    }
+                    ProgressView(value: fraction)
+                }
+                .frame(width: 268)
+                .padding(Space.md)
+                .cardBackground(Radius.banner)
+
+                HStack(spacing: Space.sm) {
+                    Button(String(localized: "Save")) {
+                        model.saveActiveDocument()
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button(String(localized: "Export .bin")) {
+                        model.exportActiveDialWithPanel()
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button(String(localized: "Push to Watch")) {
+                        model.pushDial(model.activeDocument)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(model.isBusy)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(Space.margin)
+            .frame(minWidth: 340, maxWidth: .infinity, maxHeight: .infinity)
+
+            // Right: Native macOS Form Inspector
+            Form {
+                Section(String(localized: "Watchface")) {
+                    TextField(String(localized: "Name"), text: $model.activeDocument.name)
+                    Picker(String(localized: "Base Style"), selection: $model.activeDocument.style) {
+                        ForEach(DialStyle.allCases) { style in
+                            Text(style.displayName).tag(style)
+                        }
+                    }
+                    .onChange(of: model.activeDocument.style) { _, _ in
+                        model.recompileDesigner()
+                    }
+                }
+
+                Section(String(localized: "Complications")) {
+                    Toggle(String(localized: "Battery Icon"), isOn: $model.activeDocument.showBattery)
+                    Toggle(String(localized: "Weekday"), isOn: $model.activeDocument.showWeekday)
+                    Toggle(String(localized: "Date"), isOn: $model.activeDocument.showDate)
+                    Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate)
+                    Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps)
+                    Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)
+                }
+                .onChange(of: model.activeDocument) { _, _ in
+                    model.recompileDesigner()
+                }
+            }
+            .formStyle(.grouped)
+            .frame(minWidth: 320, idealWidth: 360, maxWidth: 420)
+        }
+        .navigationTitle(String(localized: "Designer"))
+    }
+}
