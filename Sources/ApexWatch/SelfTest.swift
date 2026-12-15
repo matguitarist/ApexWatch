@@ -23,7 +23,7 @@ enum SelfTest {
         }
 
         let dials = AppleDials.buildAll()
-        t.check("all 4 built-in presets compile under 512 KB", dials.count == 4 && dials.allSatisfy { $0.binary.count <= DialBinary.maxFlashBytes })
+        t.check("all 8 built-in presets compile under 512 KB", dials.count == 8 && dials.allSatisfy { $0.binary.count <= DialBinary.maxFlashBytes })
 
         t.finish()
     }

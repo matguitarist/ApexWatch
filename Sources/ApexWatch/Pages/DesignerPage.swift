@@ -82,7 +82,7 @@ struct DesignerPage: View {
                             Text(style.displayName).tag(style)
                         }
                     }
-                    if model.activeDocument.style == .meridian || model.activeDocument.style == .california {
+                    if model.activeDocument.style.isAnalog {
                         Picker(String(localized: "Hands"), selection: $model.activeDocument.handStyle) {
                             Text(String(localized: "Hollow")).tag(HandStyle.hollow)
                             Text(String(localized: "Solid")).tag(HandStyle.solid)
@@ -112,7 +112,7 @@ struct DesignerPage: View {
                     Toggle(String(localized: "Battery Icon"), isOn: $model.activeDocument.showBattery)
                     Toggle(String(localized: "Weekday"), isOn: $model.activeDocument.showWeekday)
                     Toggle(String(localized: "Date"), isOn: $model.activeDocument.showDate)
-                    if model.activeDocument.style != .california {
+                    if model.activeDocument.style != .california && model.activeDocument.style != .numeralsDuo && model.activeDocument.style != .minimalist {
                         Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate)
                         Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps)
                         Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)

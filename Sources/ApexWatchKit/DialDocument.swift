@@ -28,18 +28,33 @@ public struct RGBColor: Codable, Hashable, Sendable {
 
 public enum DialStyle: String, Codable, CaseIterable, Sendable, Identifiable {
     case meridian
-    case modular
     case ultra
+    case modular
     case california
+    case numeralsDuo
+    case chronograph
+    case activityDigital
+    case minimalist
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
-        case .meridian:   "Meridian"
-        case .modular:    "Modular"
-        case .ultra:      "Ultra"
-        case .california: "California"
+        case .meridian:        "Meridian"
+        case .ultra:           "Ultra"
+        case .modular:         "Modular"
+        case .california:      "California"
+        case .numeralsDuo:     "Numerals Duo"
+        case .chronograph:     "Chronograph"
+        case .activityDigital: "Activity Digital"
+        case .minimalist:      "Minimalist"
+        }
+    }
+
+    public var isAnalog: Bool {
+        switch self {
+        case .meridian, .california, .chronograph, .minimalist: return true
+        case .ultra, .modular, .numeralsDuo, .activityDigital:  return false
         }
     }
 }
@@ -103,6 +118,10 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         DialDocument(name: "Ultra", style: .ultra, accent: .ultraOrange, digitColor: .pureWhite, backgroundTint: .pureBlack),
         DialDocument(name: "Modular", style: .modular, accent: .coralRed, digitColor: .pureWhite, backgroundTint: .pureBlack),
         DialDocument(name: "California", style: .california, accent: .ultraOrange, digitColor: .pureWhite, backgroundTint: .midnight, showHeartRate: false, showSteps: false, showCalories: false, handStyle: .solid),
+        DialDocument(name: "Numerals Duo", style: .numeralsDuo, accent: .ultraOrange, digitColor: .pureWhite, backgroundTint: .pureBlack, showHeartRate: false, showSteps: false, showCalories: false),
+        DialDocument(name: "Chronograph", style: .chronograph, accent: .ultraOrange, digitColor: .pureWhite, backgroundTint: .pureBlack, handStyle: .solid),
+        DialDocument(name: "Activity Digital", style: .activityDigital, accent: .mintGreen, digitColor: .pureWhite, backgroundTint: .pureBlack),
+        DialDocument(name: "Minimalist", style: .minimalist, accent: .iceBlue, digitColor: .pureWhite, backgroundTint: .pureBlack, showHeartRate: false, showSteps: false, showCalories: false, handStyle: .hollow),
     ]
 
     public func compile() -> GeneratedDial {

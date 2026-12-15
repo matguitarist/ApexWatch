@@ -28,7 +28,7 @@ import Testing
 
 @Test func allBuiltInDialsCompileValidUnder512KB() {
     let dials = AppleDials.buildAll()
-    #expect(dials.count == 4)
+    #expect(dials.count == 8)
     for d in dials {
         #expect(d.binary.count <= DialBinary.maxFlashBytes)
         #expect(d.binary.count > DialBinary.headerSize)
