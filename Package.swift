@@ -10,7 +10,7 @@ let package = Package(
         .executable(name: "apexwatch-cli", targets: ["ApexWatchCLI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.4.1"),
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
     ],
