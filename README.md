@@ -6,6 +6,8 @@ A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Wat
 - **Watch:** goals, all-day monitoring, brightness, vibration, clock, find my watch.
 - **Watchfaces:** a gallery, a designer, and upload to the watch.
 
+The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
+
 These readings are for wellness, not for medical use.
 
 ## Build
@@ -13,6 +15,7 @@ These readings are for wellness, not for medical use.
 ```zsh
 ./build.sh                                                            # the app
 swift build --scratch-path ~/Library/Developer/ApexWatch/build        # the command line
+tools/gen-android-dials.sh && (cd android && ./gradlew :app:assembleDebug)   # the Android app
 ```
 
 ## Usage
@@ -43,6 +46,8 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
   - `msg_id = 9`: BatteryInfo (`f1`: charging, `f2`: level %)
   - `msg_id = 10`: Language & supported language list
   - `msg_id = 15`: DailyGoals (steps, cal, distance m, sport s, sleep s)
+  - `msg_id = 19`: Notification or call (`f1` id, `f2` 0 add, 2 remove, `f3` app, `f4` title, `f5` text, `f6` date)
+  - `msg_id = 20`: Weather (`f2` now, `f3` place, `f4` one message per day)
   - `msg_id = 26`: HeartRateAlert (high/low bpm)
   - `msg_id = 44`: DeviceCapabilities (feature flags)
   - `msg_id = 45`: SedentaryReminder
@@ -77,4 +82,4 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
 
 ## Thanks
 
-The health messages were worked out with the help of [blerivo](https://github.com/search?q=blerivo&type=repositories) (Apache-2.0) and East Apex's public SDK headers. No code was copied from either.
+The health messages were worked out with the help of [blerivo](https://github.com/Vestcodes/blerivo) (Apache-2.0) and East Apex's public SDK headers. No code was copied from either.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Icon/AppIcon.icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.0342" android:scaleY="0.0342" android:translateX="-5.5" android:translateY="-5.5">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="1" android:fillType="evenOdd" android:pathData="M 380 184 H 644 A 132 132 0 0 1 776 316 V 708 A 132 132 0 0 1 644 840 H 380 A 132 132 0 0 1 248 708 V 316 A 132 132 0 0 1 380 184 Z M 392 252 H 632 A 76 76 0 0 1 708 328 V 696 A 76 76 0 0 1 632 772 H 392 A 76 76 0 0 1 316 696 V 328 A 76 76 0 0 1 392 252 Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="1" android:pathData="M821,376h0a27,27 0 0 1 27,27v94a27,27 0 0 1 -27,27h-0a27,27 0 0 1 -27,-27v-94a27,27 0 0 1 27,-27z M512,284h0a18,18 0 0 1 18,18v28a18,18 0 0 1 -18,18h-0a18,18 0 0 1 -18,-18v-28a18,18 0 0 1 18,-18z M512,676h0a18,18 0 0 1 18,18v28a18,18 0 0 1 -18,18h-0a18,18 0 0 1 -18,-18v-28a18,18 0 0 1 18,-18z M366,494h20a18,18 0 0 1 18,18v0a18,18 0 0 1 -18,18h-20a18,18 0 0 1 -18,-18v-0a18,18 0 0 1 18,-18z M638,494h20a18,18 0 0 1 18,18v0a18,18 0 0 1 -18,18h-20a18,18 0 0 1 -18,-18v-0a18,18 0 0 1 18,-18z" />
+        <group android:pivotX="512" android:pivotY="512" android:rotation="-52"><path android:fillColor="#FFFFFF" android:pathData="M512,344h0a24,24 0 0 1 24,24v144a24,24 0 0 1 -24,24h-0a24,24 0 0 1 -24,-24v-144a24,24 0 0 1 24,-24z" /></group>
+        <group android:pivotX="512" android:pivotY="512" android:rotation="52"><path android:fillColor="#FFFFFF" android:pathData="M512,292h0a20,20 0 0 1 20,20v200a20,20 0 0 1 -20,20h-0a20,20 0 0 1 -20,-20v-200a20,20 0 0 1 20,-20z" /></group>
+        <path android:fillColor="#FFFFFF" android:pathData="M470,512a42,42 0 1 1 84,0a42,42 0 1 1 -84,0z" />
+    </group>
+</vector>

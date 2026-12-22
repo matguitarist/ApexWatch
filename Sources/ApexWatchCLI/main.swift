@@ -11,6 +11,7 @@ func printUsage() {
       apexwatch time          Show the watch's current clock
       apexwatch sync-time     Sync this Mac's current local time & timezone to the watch
       apexwatch build-dials   Generate all Apple Watch-inspired .bin dials & PNG previews
+      apexwatch build-presets <dir>  Write the app's built-in watchfaces as .bin and .png
       apexwatch push-dial <f> Upload a custom watchface .bin over 0x9900 (9901/9902)
       apexwatch query <id>    Send a read-only msg_id=2 query and decode its Protobuf response
       apexwatch monitor       Stay connected and print live packets from 8801/8802/8803/9901
@@ -147,6 +148,24 @@ case "build-dials":
             fputs("Error writing \(dial.name): \(error)\n", stderr)
             exit(1)
         }
+    }
+    exit(0)
+
+case "build-presets":
+    // The app's gallery, for the Android app's assets.
+    guard args.count >= 2 else { printUsage(); exit(2) }
+    let presetDir = URL(fileURLWithPath: args[1])
+    do {
+        try FileManager.default.createDirectory(at: presetDir, withIntermediateDirectories: true)
+        for preset in DialDocument.presets {
+            let made = preset.compile()
+            try made.binary.write(to: presetDir.appendingPathComponent("\(preset.name).bin"))
+            try DialGFX.savePNG(made.preview, to: presetDir.appendingPathComponent("\(preset.name).png"))
+        }
+        print("Built \(DialDocument.presets.count) watchfaces in \(presetDir.path)")
+    } catch {
+        fputs("Error: \(error)\n", stderr)
+        exit(1)
     }
     exit(0)
 

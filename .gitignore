@@ -8,3 +8,13 @@ xcuserdata/
 /shots/
 dist/
 dials/
+*.local.*
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+# Made by tools/gen-android-dials.sh
+android/app/src/main/assets/dials/

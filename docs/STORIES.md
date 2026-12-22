@@ -150,4 +150,4 @@ As the user, I use ApexWatch on Android for health, notifications, calls, find p
 Acceptance:
 - [unit] `shared/health-cases.json` passes in Kotlin.
 - [live] The phone stays connected in the background and forwards a notification to the watch.
-Status: in_progress
+Status: in_progress (built, unit test passes; the live check with the watch is still to do: `tools/live-android.sh`)
