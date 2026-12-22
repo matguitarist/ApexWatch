@@ -28,7 +28,8 @@ import Testing
 
 @Test func allBuiltInDialsCompileValidUnder512KB() {
     let dials = AppleDials.buildAll()
-    #expect(dials.count == 12)
+    #expect(dials.count == DialStyle.allCases.count)
+    #expect(Set(dials.map { $0.binary[0x6C..<0x7F] }).count == dials.count, "every face has its own id")
     for d in dials {
         #expect(d.binary.count <= DialBinary.maxFlashBytes)
         #expect(d.binary.count > DialBinary.headerSize)

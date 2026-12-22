@@ -35,6 +35,8 @@ struct SummaryPage: View {
                         workoutCard
                     }
                     .gridProbe("summary-cards", area: "detail")
+                    let vitals = health.vitals(on: today)
+                    if !vitals.isEmpty { VitalsCard(vitals: vitals) }
                     trends
                 }
             }
@@ -117,6 +119,9 @@ struct SummaryPage: View {
             Label("Sleep", systemImage: "bed.double").font(.headline)
             if let night = health.mainSleep(on: today) {
                 Text(HealthMetric.sleep.text(health.value(.sleep, on: today) ?? night.asleep)).font(.title2.weight(.semibold))
+                if let score = health.sleepScore(on: today) {
+                    Text("Score \(score.total), \(score.level.title.lowercased(with: .app))").font(.callout)
+                }
                 StageBar(seconds: night.stages)
                 Text("\(time(night.start)) to \(time(night.end))").font(.caption).foregroundStyle(.secondary)
             } else {

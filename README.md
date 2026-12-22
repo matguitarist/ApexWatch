@@ -4,7 +4,7 @@ A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Wat
 
 - **Health:** daily summary with goal rings, activity, heart rate, sleep stages, blood oxygen, stress, and workouts, by day, week, month, or year. Export as JSON or a spreadsheet.
 - **Watch:** goals, all-day monitoring, brightness, vibration, clock, find my watch.
-- **Watchfaces:** a gallery, a designer, and upload to the watch.
+- **Watchfaces:** 24 faces, digital and analog, with days and labels in English or French, a designer, and upload to the watch.
 
 The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sets alarms and reminders, has a home screen widget, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
 

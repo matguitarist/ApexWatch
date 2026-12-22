@@ -216,3 +216,82 @@ private func temporaryStore() -> HealthStore {
     #expect(VibrationStrength.light.encodeFrame().payload.isEmpty)
     #expect(VibrationStrength.off.encodeFrame().payload == Data([0x08, 0x03]))
 }
+
+private struct InsightCases: Decodable {
+    struct Case: Decodable {
+        var name: String
+        var day: String
+        var database: HealthDatabase
+        var expect: Expect
+    }
+    struct Expect: Decodable {
+        struct Night: Decodable { var kind: String; var value: Double; var low: Double?; var high: Double?; var status: String? }
+        struct Best: Decodable { var day: String; var value: Double }
+        var duration: Int
+        var bedtime: Int?
+        var usualBedtime: Double?
+        var interruptions: Int
+        var total: Int
+        var level: String
+        var vitals: [Night]
+        var bestSteps: Best
+    }
+    var cases: [Case]
+}
+
+@Test func insightsMatchTheSharedCases() throws {
+    let url = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../shared/insight-cases.json")
+    for item in try JSONDecoder().decode(InsightCases.self, from: Data(contentsOf: url)).cases {
+        let health = HealthAnalytics(item.database, calendar: utc), want = item.expect
+        let date = at(try #require(Int(item.day.suffix(2))), 12)
+        let score = try #require(health.sleepScore(on: date))
+        #expect(score == SleepScore(duration: want.duration, bedtime: want.bedtime, interruptions: want.interruptions), "\(item.name)")
+        #expect(score.total == want.total && score.level.rawValue == want.level, "\(item.name)")
+        #expect(health.usualBedtime(before: date) == want.usualBedtime, "\(item.name)")
+        let vitals = health.vitals(on: date)
+        #expect(vitals.map(\.kind.rawValue) == want.vitals.map(\.kind), "\(item.name)")
+        for (got, night) in zip(vitals, want.vitals) {
+            #expect(abs(got.value - night.value) < 0.001 && got.status?.rawValue == night.status, "\(item.name) \(night.kind)")
+            #expect(abs((got.range?.lowerBound ?? 0) - (night.low ?? 0)) < 0.001 && abs((got.range?.upperBound ?? 0) - (night.high ?? 0)) < 0.001, "\(item.name) \(night.kind)")
+        }
+        let best = try #require(health.best(.steps))
+        #expect(HealthAnalytics.dayKey(best.date, calendar: utc) == want.bestSteps.day && best.value == want.bestSteps.value, "\(item.name)")
+    }
+    #expect(HealthAnalytics(HealthDatabase(), calendar: utc).best(.steps) == nil)
+    #expect(HealthAnalytics(HealthDatabase(), calendar: utc).vitals(on: at(1)).isEmpty)
+}
+
+@Test func alarmsRoundTrip() {
+    var alarm = Alarm(id: 3, hour: 6, days: WatchDays.weekdays, label: "Travail")
+    alarm.snoozeMinutes = 5
+    #expect(Alarm.list(alarm.editFrame().payload) == [alarm])
+    #expect(alarm.deleteFrame().payload == Data([0x08, 2, 0x10, 3]))
+    #expect(Alarm.list(Data()).isEmpty)
+    alarm.label = String(repeating: "é", count: 40)
+    #expect(Alarm.list(alarm.addFrame().payload).first?.label == String(repeating: "é", count: 30))
+}
+
+@Test func oneTimeAlarmsGetTheNextDay() {
+    let now = utc.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 8))!
+    #expect(Alarm(hour: 9).scheduled(now: now, calendar: utc).date == DateComponents(year: 2026, month: 12, day: 31))
+    #expect(Alarm(hour: 7).scheduled(now: now, calendar: utc).date == DateComponents(year: 2027, month: 1, day: 1))
+    #expect(Alarm(hour: 8).scheduled(now: now, calendar: utc).date == DateComponents(year: 2027, month: 1, day: 1))
+    #expect(Alarm(hour: 9, days: 1).scheduled(now: now, calendar: utc).date == nil)
+}
+
+@Test func remindersKeepWhatTheyDontShow() {
+    var move = MoveReminder()
+    (move.isOn, move.minutes, move.days, move.steps) = (true, 45, 62, 30)
+    move.window = TimeWindow(from: 510, to: 0)
+    move.noon = [1, 12, 0, 13, 0]
+    #expect(MoveReminder(protobuf: move.encodeFrame().payload) == move)
+    #expect(MoveReminder(protobuf: Data()) == MoveReminder())
+    var water = WaterReminder()
+    (water.isOn, water.minutes, water.cups, water.window) = (true, 90, 2, TimeWindow(from: 0, to: 1335))
+    #expect(WaterReminder(protobuf: water.encodeFrame().payload) == water)
+    #expect(WaterReminder(protobuf: Data([0x08, 1])) == nil)
+    var quiet = DoNotDisturb()
+    (quiet.isScheduled, quiet.window) = (true, TimeWindow(from: 1380, to: 390))
+    #expect(DoNotDisturb(protobuf: quiet.encodeFrame().payload) == quiet)
+    #expect(RaiseToWake(protobuf: RaiseToWake(isOn: true).encodeFrame().payload).isOn)
+}

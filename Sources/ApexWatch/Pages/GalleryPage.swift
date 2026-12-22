@@ -10,7 +10,7 @@ struct GalleryPage: View {
                 PageHeader(
                     symbol: "square.grid.2x2",
                     title: String(localized: "Watchface Gallery"),
-                    summary: String(localized: "Built-in Apple Watch–inspired faces and your custom designs, ready to push over BLE.")
+                    summary: String(localized: "Built-in faces and your own designs, ready to send to the watch.")
                 ) {
                     Button(String(localized: "Import .bin…")) {
                         model.importDialWithPanel()
@@ -105,9 +105,12 @@ struct GalleryPage: View {
                     dialGrid(model.customDials)
                 }
 
-                Text(String(localized: "Built-in Presets"))
+                Text(String(localized: "Digital"))
                     .font(.headline)
-                dialGrid(model.presets)
+                dialGrid(model.presets.filter { !$0.style.isAnalog })
+                Text(String(localized: "Analog"))
+                    .font(.headline)
+                dialGrid(model.presets.filter(\.style.isAnalog))
             }
             .padding(Space.margin)
         }
@@ -158,6 +161,6 @@ struct GalleryPage: View {
                 }
             }
         }
-        .gridProbe("gallery-grid", area: "detail")
+        .gridProbe("gallery-\(items.first?.name ?? "empty")", area: "detail")
     }
 }

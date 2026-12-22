@@ -157,11 +157,18 @@ case "build-presets":
     let presetDir = URL(fileURLWithPath: args[1])
     do {
         try FileManager.default.createDirectory(at: presetDir, withIntermediateDirectories: true)
-        for preset in DialDocument.presets {
-            let made = preset.compile()
-            try made.binary.write(to: presetDir.appendingPathComponent("\(preset.name).bin"))
-            try DialGFX.savePNG(made.preview, to: presetDir.appendingPathComponent("\(preset.name).png"))
+        // One folder per language, and an index in the gallery's order.
+        for (language, isFrench) in [("en", false), ("fr", true)] {
+            let folder = presetDir.appendingPathComponent(language)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for preset in DialDocument.presets {
+                let made = AppleDials.$isFrench.withValue(isFrench) { preset.compile() }
+                try made.binary.write(to: folder.appendingPathComponent("\(preset.name).bin"))
+                try DialGFX.savePNG(made.preview, to: folder.appendingPathComponent("\(preset.name).png"))
+            }
         }
+        let index = DialDocument.presets.map { "\($0.style.isAnalog ? "analog" : "digital")\t\($0.name)" }.joined(separator: "\n")
+        try Data(index.utf8).write(to: presetDir.appendingPathComponent("index.txt"))
         print("Built \(DialDocument.presets.count) watchfaces in \(presetDir.path)")
     } catch {
         fputs("Error: \(error)\n", stderr)

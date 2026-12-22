@@ -39,6 +39,18 @@ public enum DialStyle: String, Codable, CaseIterable, Sendable, Identifiable {
     case pixelConcentric
     case garminSport
     case retroDigital
+    case field
+    case diver
+    case roman
+    case pilot
+    case bauhaus
+    case aurora
+    case dashboard
+    case terminal
+    case horizon
+    case neon
+    case arcade
+    case night
 
     public var id: String { rawValue }
 
@@ -56,15 +68,38 @@ public enum DialStyle: String, Codable, CaseIterable, Sendable, Identifiable {
         case .pixelConcentric: "Pixel Concentric"
         case .garminSport:     "Garmin Sport"
         case .retroDigital:    "Retro Digital"
+        case .field:           "Field"
+        case .diver:           "Diver"
+        case .roman:           "Roman"
+        case .pilot:           "Pilot"
+        case .bauhaus:         "Bauhaus"
+        case .aurora:          "Aurora"
+        case .dashboard:       "Dashboard"
+        case .terminal:        "Terminal"
+        case .horizon:         "Horizon"
+        case .neon:            "Neon"
+        case .arcade:          "Arcade"
+        case .night:           "Night Red"
         }
     }
 
     public var isAnalog: Bool {
         switch self {
-        case .meridian, .california, .chronograph, .minimalist:
+        case .meridian, .california, .chronograph, .minimalist, .field, .diver, .roman, .pilot, .bauhaus:
             return true
-        case .ultra, .modular, .numeralsDuo, .activityDigital, .galaxyUltra, .pixelConcentric, .garminSport, .retroDigital:
+        case .ultra, .modular, .numeralsDuo, .activityDigital, .galaxyUltra, .pixelConcentric, .garminSport, .retroDigital,
+             .aurora, .dashboard, .terminal, .horizon, .neon, .arcade, .night:
             return false
+        }
+    }
+
+    /// Which live numbers the face has room for.
+    public var numbers: Set<CounterKind> {
+        switch self {
+        case .california, .numeralsDuo, .minimalist, .field, .diver, .roman, .pilot, .bauhaus, .neon, .night: []
+        case .horizon: [.steps]
+        case .arcade: [.heartRate, .steps]
+        default: [.heartRate, .steps, .calories]
         }
     }
 }
@@ -248,6 +283,18 @@ public struct DialDocument: Codable, Hashable, Identifiable, Sendable {
         DialDocument(name: "Pixel Concentric", style: .pixelConcentric, accent: RGBColor(r: 0.56, g: 0.85, b: 0.62), digitColor: .pureWhite, backgroundTint: .pureBlack),
         DialDocument(name: "Garmin Sport", style: .garminSport, accent: RGBColor(r: 0.98, g: 0.78, b: 0.14), digitColor: .pureWhite, backgroundTint: .pureBlack),
         DialDocument(name: "Retro Digital", style: .retroDigital, accent: RGBColor(r: 0.30, g: 0.92, b: 0.68), digitColor: .pureWhite, backgroundTint: .pureBlack),
+        DialDocument(name: "Field", style: .field, accent: RGBColor(r: 0.80, g: 0.74, b: 0.52), backgroundTint: RGBColor(r: 0.10, g: 0.12, b: 0.09), handStyle: .solid),
+        DialDocument(name: "Diver", style: .diver, accent: RGBColor(r: 0.06, g: 0.32, b: 0.66), backgroundTint: RGBColor(r: 0.02, g: 0.05, b: 0.10), handStyle: .solid),
+        DialDocument(name: "Roman", style: .roman, accent: RGBColor(r: 0.62, g: 0.12, b: 0.16), digitColor: RGBColor(r: 0.10, g: 0.13, b: 0.24), backgroundTint: RGBColor(r: 0.96, g: 0.94, b: 0.88), handStyle: .solid),
+        DialDocument(name: "Pilot", style: .pilot, accent: .ultraOrange, handStyle: .solid),
+        DialDocument(name: "Bauhaus", style: .bauhaus, accent: RGBColor(r: 0.90, g: 0.20, b: 0.14), digitColor: RGBColor(r: 0.12, g: 0.12, b: 0.13), backgroundTint: RGBColor(r: 0.95, g: 0.95, b: 0.93), handStyle: .solid),
+        DialDocument(name: "Aurora", style: .aurora, accent: RGBColor(r: 0.25, g: 0.92, b: 0.62)),
+        DialDocument(name: "Dashboard", style: .dashboard, accent: RGBColor(r: 0.30, g: 0.72, b: 1.0)),
+        DialDocument(name: "Terminal", style: .terminal, accent: RGBColor(r: 0.32, g: 0.95, b: 0.45)),
+        DialDocument(name: "Horizon", style: .horizon, accent: RGBColor(r: 0.99, g: 0.62, b: 0.36)),
+        DialDocument(name: "Neon", style: .neon, accent: RGBColor(r: 1.0, g: 0.22, b: 0.62), digitColor: RGBColor(r: 0.20, g: 0.88, b: 1.0)),
+        DialDocument(name: "Arcade", style: .arcade, accent: RGBColor(r: 1.0, g: 0.80, b: 0.20), backgroundTint: RGBColor(r: 0.06, g: 0.06, b: 0.20)),
+        DialDocument(name: "Night Red", style: .night, accent: RGBColor(r: 0.55, g: 0.08, b: 0.05), digitColor: RGBColor(r: 0.86, g: 0.14, b: 0.09)),
     ]
 
     public func compile(preview: DialPreviewState = .default) -> GeneratedDial {

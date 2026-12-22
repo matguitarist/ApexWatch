@@ -2,7 +2,7 @@ import ApexWatchKit
 import SwiftUI
 
 /// The title of a settings card, with the button that sends it to the watch.
-private struct ApplyHeader: View {
+struct ApplyHeader: View {
     @Environment(AppModel.self) private var model
     let title: String
     let symbol: String

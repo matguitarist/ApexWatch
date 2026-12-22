@@ -16,7 +16,9 @@ final class HealthModel {
     let store: HealthStore
     private let log: LogStore
 
-    private(set) var health: HealthAnalytics
+    private(set) var health: HealthAnalytics { didSet { bests = [:] } }
+    /// Finding a best day reads every day, so it is done once per change of the data.
+    @ObservationIgnored private var bests: [HealthMetric: BestDay?] = [:]
     private(set) var lastSync: Date?
     var sync: Sync = .idle
     /// What the watch measures by itself; nil until it has been read.
@@ -39,6 +41,14 @@ final class HealthModel {
         self.log = log
         health = HealthAnalytics(store.load())
         if !Store.isOverridden { lastSync = UserDefaults.standard.object(forKey: "ApexWatch.lastHealthSync") as? Date }
+    }
+
+    func best(_ metric: HealthMetric) -> BestDay? {
+        let health = health
+        if let known = bests[metric] { return known }
+        let best = health.best(metric)
+        bests[metric] = .some(best)
+        return best
     }
 
     func show(_ database: HealthDatabase, syncedAt date: Date) {

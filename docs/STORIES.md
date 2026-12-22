@@ -166,3 +166,31 @@ Acceptance:
 - [snap] The widget in light and dark.
 - [live] It follows a sync.
 Status: in_progress (the live check is still to do)
+
+## M6 Insights and more faces (0.6.0)
+
+### S-019 Know how I slept, and whether last night was usual for me
+As the user, I see a sleep score out of 100 with what it is made of, last night's measures against my usual range, and my best day ever for each activity measure, on the Mac and the phone.
+UX:
+- Score: time asleep 50 (against the goal), steady bedtime 30 (against the last 13 nights), few interruptions 20.
+- Usual range: the 28 days before, once there are seven; words as well as the dot's place say "Above usual" or "Below usual".
+- States: fewer than three nights, the score leaves bedtime out and says so; fewer than seven, "Wear your watch to bed for a week to see your usual range."
+Acceptance:
+- [unit] `shared/insight-cases.json` passes in Swift and Kotlin.
+- [snap] Summary and Sleep in light and dark, English and French.
+Status: in_progress (Mac done; the phone's screens are still to look at)
+
+### S-020 Set alarms and reminders from the Mac
+As the user, I set on the Mac what the phone already sets: alarms, move and water reminders, a Do Not Disturb schedule, raise to wake, and the limits of the heart rate alert.
+Acceptance:
+- [unit] Each message reads back as it was written.
+- [self] A new alarm is listed and dated; a deleted one is gone.
+- [live] Each setting written to a real watch reads back the same.
+Status: in_progress (the live check is still to do)
+
+### S-021 More watchfaces
+As the user, I choose among 24 faces: 15 digital and 9 analog, in the app's language.
+Acceptance:
+- [unit] Every face compiles under 512 KB with its own id.
+- [live] A new face shows the right time, date and numbers on the watch.
+Status: in_progress (the live check is still to do)

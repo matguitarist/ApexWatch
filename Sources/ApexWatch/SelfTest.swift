@@ -23,7 +23,7 @@ enum SelfTest {
         }
 
         let dials = AppleDials.buildAll()
-        t.check("all 12 built-in presets compile under 512 KB", dials.count == 12 && dials.allSatisfy { $0.binary.count <= DialBinary.maxFlashBytes })
+        t.check("every built-in face compiles under 512 KB", dials.count == DialStyle.allCases.count && dials.allSatisfy { $0.binary.count <= DialBinary.maxFlashBytes })
 
         // Health: a frame is on disk before the upload ends, an import adds without replacing, goals survive.
         let healthStore = Store.makeHealthStore()
@@ -47,6 +47,14 @@ enum SelfTest {
         }
         let seeded = HealthAnalytics(SeedData.health(goals: nil))
         t.check("sample data fills every page", HealthMetric.allCases.allSatisfy { !seeded.buckets($0, .month, containing: Date()).isEmpty })
+        t.check("sample data has a sleep score and usual ranges", seeded.sleepScore(on: Date()) != nil && seeded.vitals(on: Date()).contains { $0.range != nil })
+        let model = AppModel(store: store)
+        model.seedSampleData()
+        let before = model.alarms?.count ?? 0
+        model.save(Alarm(id: 9, hour: 5), isNew: true)
+        t.check("a new alarm is listed first and dated", model.alarms?.count == before + 1 && model.alarms?.first?.date != nil)
+        if let first = model.alarms?.first { model.delete(first) }
+        t.check("a deleted alarm is gone", model.alarms?.count == before)
         t.check("page shortcuts fit the number keys", SidebarItem.allCases.count <= 10)
 
         t.finish()

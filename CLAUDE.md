@@ -17,7 +17,8 @@ Shared rules for how every project is laid out and named:
 - `build.sh` builds, signs, and installs `~/Applications/ApexWatch.app`.
 - Release: `tools/release.sh <version>` (settings in `release.conf`, version in `Info.plist.in`). Use the `mac-release` skill.
 - `android/` the Android app (Kotlin, Compose; package `io.github.matguitarist.apexwatch`). `core/` is the Kotlin twin of `ApexWatchKit` (no Android imports), `ble/` the connection, `watch/` the service, notifications and calls, `health/` Health Connect, `ui/` the screens.
-- `shared/health-cases.json` frames both sides must decode the same. Changing a record or the health JSON means changing Swift, Kotlin and these cases together.
+- `shared/health-cases.json` frames both sides must decode the same, and `shared/insight-cases.json` nights both must score the same. Changing a record, the health JSON, the sleep score or the usual range means changing Swift, Kotlin and these cases together.
+- A new watchface goes in `MoreDials.swift`, laid out with `DialCanvas`, plus a `DialStyle` case and a preset.
 - `docs/` the brief (`BRIEF.md`) and user stories (`STORIES.md`).
 
 ## Checks specific to this app

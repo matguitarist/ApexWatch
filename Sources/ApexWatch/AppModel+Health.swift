@@ -91,6 +91,8 @@ extension AppModel {
             var monitoring = health.monitoring ?? HealthMonitoring()
             monitoring.read(frame)
             health.monitoring = monitoring
+        case ("8801", _):
+            receiveRoutine(frame)
         default:
             break
         }
@@ -151,7 +153,7 @@ extension AppModel {
     }
 
     /// Writes settings one at a time, then reads them back so the page shows what the watch kept.
-    private func send(_ frames: [EAFrame], thenRead ids: [UInt64], done: String?) {
+    func send(_ frames: [EAFrame], thenRead ids: [UInt64], done: String?) {
         guard !Store.isSimulated else {
             if let done { statusBanner = done }
             return

@@ -104,6 +104,12 @@ final class AppModel {
     var screenTimeout: ScreenTimeout = ScreenTimeout(seconds: 10)
     var hrAlert: HeartRateAlert = HeartRateAlert(enabled: false, maxBpm: 160, minBpm: 45)
     var vibration: VibrationStrength = .medium
+    var alarms: [Alarm]?
+    var moveReminder: MoveReminder?
+    var waterReminder: WaterReminder?
+    var doNotDisturb: DoNotDisturb?
+    var raiseToWake: RaiseToWake?
+    var editingAlarm: AlarmDraft?
     var isFindingWatch = false
     var statusBanner: String?
 
@@ -125,6 +131,8 @@ final class AppModel {
     var healthTimeouts = 0
     var healthWatchdog: Task<Void, Never>?
 
+    /// The faces whose previews are made, as they were drawn.
+    @ObservationIgnored private var compiled: [UUID: DialDocument] = [:]
     private var bleClient: ApexBLEClient?
     private var keepAliveTimer: Timer?
     private var keepAliveTicks = 0
@@ -173,18 +181,31 @@ final class AppModel {
         screenBrightness = ScreenBrightness(level: 75)
         screenTimeout = ScreenTimeout(seconds: 10)
         hrAlert = HeartRateAlert(enabled: true, maxBpm: 165, minBpm: 45)
+        alarms = [Alarm(id: 1, hour: 6, minute: 45, days: WatchDays.weekdays), Alarm(id: 2, hour: 9, days: 0b1000001, isOn: false), Alarm(id: 3, hour: 13, minute: 30)]
+        moveReminder = MoveReminder()
+        moveReminder?.isOn = true
+        waterReminder = WaterReminder()
+        doNotDisturb = DoNotDisturb()
+        doNotDisturb?.isScheduled = true
+        raiseToWake = RaiseToWake(isOn: true)
         health.monitoring = .recommended
         health.show(SeedData.health(goals: dailyGoals), syncedAt: Date().addingTimeInterval(-240))
         store.log.post(.info, "Connected to Apex Fit PLUS Smart Watch (AP0.1B1.0R0.3)", source: "BLE")
-        store.log.post(.info, "Compiled 12 built-in watchface presets", source: "Dial")
+        store.log.post(.info, "Compiled \(presets.count) built-in watchface presets", source: "Dial")
     }
 
     func rebuildPresetPreviews() {
-        for doc in presets + customDials {
-            let gen = doc.compile()
-            presetSizes[doc.id] = gen.binary.count
-            if let cg = gen.preview.makeImage() {
-                presetPreviews[doc.id] = NSImage(cgImage: cg, size: NSSize(width: 240, height: 280))
+        for doc in presets + customDials where compiled[doc.id] != doc {
+            compiled[doc.id] = doc
+            // Drawing two dozen faces takes a moment, so it stays off the main thread.
+            Task {
+                let (bytes, image) = await Task.detached(priority: .userInitiated) {
+                    let dial = doc.compile()
+                    return (dial.binary.count, dial.preview.makeImage())
+                }.value
+                guard compiled[doc.id] == doc else { return }
+                presetSizes[doc.id] = bytes
+                presetPreviews[doc.id] = image.map { NSImage(cgImage: $0, size: NSSize(width: 240, height: 280)) }
             }
         }
     }
@@ -383,7 +404,7 @@ final class AppModel {
         guard !Store.isSimulated else { return }
         ensureConnected { [weak self] client in
             guard let self else { return }
-            let queries: [UInt64] = [3, 9, 5, 4, 15, 7, 8, 26, 53, 17, 50, 51]
+            let queries: [UInt64] = [3, 9, 5, 4, 15, 7, 8, 26, 53, 28, 22, 18, 45, 13, 17, 50, 51]
             var idx = 0
 
             @MainActor func next() {
@@ -430,7 +451,7 @@ final class AppModel {
             screenTimeout.encodeFrame(),
             hrAlert.encodeFrame(),
             vibration.encodeFrame(),
-        ]
+        ] + (raiseToWake.map { [$0.encodeFrame()] } ?? [])
         if Store.isSimulated {
             statusBanner = String(localized: "Watch settings updated.")
             return

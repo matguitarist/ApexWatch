@@ -16,8 +16,21 @@ public struct GeneratedDial: @unchecked Sendable {
 }
 
 public enum AppleDials {
-    private static let weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-    private static let months   = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    /// Names on the faces follow the app's language. The Android build asks for each language in turn.
+    @TaskLocal public static var isFrench = Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true
+
+    static var weekdays: [String] {
+        isFrench ? ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"] : ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+    }
+    static var months: [String] {
+        isFrench ? ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUN", "JUL", "AOÛ", "SEP", "OCT", "NOV", "DÉC"]
+            : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    }
+    /// A short label drawn on a face.
+    static func label(_ english: String) -> String {
+        guard isFrench else { return english }
+        return ["STEPS": "PAS", "STP": "PAS", "HR": "FC"][english] ?? english
+    }
 
     public static func buildAll() -> [GeneratedDial] {
         DialDocument.presets.map { build(from: $0) }
@@ -37,10 +50,22 @@ public enum AppleDials {
         case .pixelConcentric: return buildPixelConcentric(doc: doc, preview: preview)
         case .garminSport:     return buildGarminSport(doc: doc, preview: preview)
         case .retroDigital:    return buildRetroDigital(doc: doc, preview: preview)
+        case .field:           return MoreDials.field(doc, preview)
+        case .diver:           return MoreDials.diver(doc, preview)
+        case .roman:           return MoreDials.roman(doc, preview)
+        case .pilot:           return MoreDials.pilot(doc, preview)
+        case .bauhaus:         return MoreDials.bauhaus(doc, preview)
+        case .aurora:          return MoreDials.aurora(doc, preview)
+        case .dashboard:       return MoreDials.dashboard(doc, preview)
+        case .terminal:        return MoreDials.terminal(doc, preview)
+        case .horizon:         return MoreDials.horizon(doc, preview)
+        case .neon:            return MoreDials.neon(doc, preview)
+        case .arcade:          return MoreDials.arcade(doc, preview)
+        case .night:           return MoreDials.night(doc, preview)
         }
     }
 
-    private static func drawPhotoBackground(into bg: CGContext, doc: DialDocument, width: Int, height: Int) {
+    static func drawPhotoBackground(into bg: CGContext, doc: DialDocument, width: Int, height: Int) {
         guard let data = doc.backgroundImageData,
               let nsImg = NSImage(data: data),
               let cgImg = nsImg.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
@@ -107,7 +132,7 @@ public enum AppleDials {
         let cardXs: [CGFloat] = [14, 87, 160]
         let cardVisible = [doc.showHeartRate, doc.showSteps, doc.showCalories]
         let accent = doc.accent.cgColor
-        let cardLabels = ["BPM", "STEPS", "KCAL"]
+        let cardLabels = ["BPM", label("STEPS"), "KCAL"]
         let cardColors: [CGColor] = [accent, accent, accent]
         let labelFont = DialGFX.systemFont(size: 11, weight: .bold, design: .rounded)
         for i in 0..<3 where cardVisible[i] {
@@ -233,7 +258,7 @@ public enum AppleDials {
             bg.fill(CGRect(x: 156, y: 198, width: 1, height: 40))
 
             let lblFont = DialGFX.systemFont(size: 10, weight: .bold, design: .monospaced)
-            let labels = ["HR", "STEPS", "KCAL"]
+            let labels = [label("HR"), label("STEPS"), "KCAL"]
             let visible = [doc.showHeartRate, doc.showSteps, doc.showCalories]
             let lx: [CGFloat] = [24, 94, 166]
             for i in 0..<3 where visible[i] {
@@ -497,7 +522,7 @@ public enum AppleDials {
         if doc.showSteps {
             bg.setFillColor(subFill)
             bg.fillEllipse(in: CGRect(x: bottomCenter.x - subR, y: bottomCenter.y - subR, width: subR * 2, height: subR * 2))
-            let stepsLbl = DialGFX.renderText("STEPS", width: 42, height: 14, font: tinyFont, color: iceDim)
+            let stepsLbl = DialGFX.renderText(label("STEPS"), width: 42, height: 14, font: tinyFont, color: iceDim)
             DialGFX.drawSprite(stepsLbl, into: bg, x: bottomCenter.x - 21, y: bottomCenter.y + 8)
         }
 
@@ -690,7 +715,7 @@ public enum AppleDials {
         }
         if doc.showCalories { drawSubRing(center: leftCenter, label: "KCAL") }
         if doc.showHeartRate { drawSubRing(center: rightCenter, label: "BPM") }
-        if doc.showSteps { drawSubRing(center: bottomCenter, label: "STEPS") }
+        if doc.showSteps { drawSubRing(center: bottomCenter, label: label("STEPS")) }
 
         let topFont = DialGFX.systemFont(size: 14, weight: .bold, design: .monospaced)
         let wkCtxs = weekdays.map { DialGFX.renderText($0, width: 36, height: 18, font: topFont, color: accent) }
@@ -781,7 +806,7 @@ public enum AppleDials {
         // Bottom live stats rows
         let rowFont = DialGFX.systemFont(size: 13, weight: .bold, design: .rounded)
         if doc.showSteps {
-            let l = DialGFX.renderText("STEPS", width: 54, height: 18, font: rowFont, color: accent)
+            let l = DialGFX.renderText(label("STEPS"), width: 54, height: 18, font: rowFont, color: accent)
             DialGFX.drawSprite(l, into: bg, x: 20, y: 176)
         }
         if doc.showCalories {
@@ -964,7 +989,7 @@ public enum AppleDials {
         let tileFill = CGColor(red: 0.08, green: 0.10, blue: 0.14, alpha: 0.92)
         let tiles: [(visible: Bool, x: CGFloat, label: String)] = [
             (doc.showHeartRate, 16, "BPM"),
-            (doc.showSteps,     87, "STEPS"),
+            (doc.showSteps,     87, label("STEPS")),
             (doc.showCalories, 158, "KCAL"),
         ]
         for t in tiles where t.visible {
@@ -1095,7 +1120,7 @@ public enum AppleDials {
             DialGFX.drawSprite(l, into: bg, x: 34, y: 244)
         }
         if doc.showSteps {
-            let l = DialGFX.renderText("STEPS", width: 42, height: 14, font: tinyFont, color: accent)
+            let l = DialGFX.renderText(label("STEPS"), width: 42, height: 14, font: tinyFont, color: accent)
             DialGFX.drawSprite(l, into: bg, x: 99, y: 244)
         }
         if doc.showCalories {
@@ -1188,11 +1213,11 @@ public enum AppleDials {
 
         let lblFont = DialGFX.systemFont(size: 11, weight: .heavy, design: .monospaced)
         if doc.showHeartRate {
-            let l = DialGFX.renderText("HR", width: 48, height: 14, font: lblFont, color: accent)
+            let l = DialGFX.renderText(label("HR"), width: 48, height: 14, font: lblFont, color: accent)
             DialGFX.drawSprite(l, into: bg, x: 24, y: 184)
         }
         if doc.showSteps {
-            let l = DialGFX.renderText("STEPS", width: 54, height: 14, font: lblFont, color: accent)
+            let l = DialGFX.renderText(label("STEPS"), width: 54, height: 14, font: lblFont, color: accent)
             DialGFX.drawSprite(l, into: bg, x: 93, y: 184)
         }
         if doc.showCalories {
@@ -1303,7 +1328,7 @@ public enum AppleDials {
             DialGFX.drawSprite(l, into: bg, x: 36, y: 228)
         }
         if doc.showSteps {
-            let l = DialGFX.renderText("STP", width: 34, height: 14, font: tagFont, color: accent)
+            let l = DialGFX.renderText(label("STP"), width: 34, height: 14, font: tagFont, color: accent)
             DialGFX.drawSprite(l, into: bg, x: 103, y: 228)
         }
         if doc.showCalories {

@@ -119,6 +119,10 @@ struct MetricPage: View {
                 if model.health.range == .week || model.health.range == .month, let best = buckets.max(by: { $0.value < $1.value }) {
                     StatTile(title: String(localized: "Best Day"), value: metric.text(best.value), note: model.health.range.text(bucket: best.start))
                 }
+                if let best = model.health.best(metric) {
+                    StatTile(title: String(localized: "Personal Best"), value: metric.text(best.value),
+                             note: best.date.formatted(.dateTime.day().month().year().locale(.app)))
+                }
             } else if let low = buckets.map(\.low).min(), let high = buckets.map(\.high).max() {
                 StatTile(title: String(localized: "Lowest"), value: metric.text(low))
                 StatTile(title: String(localized: "Highest"), value: metric.text(high))

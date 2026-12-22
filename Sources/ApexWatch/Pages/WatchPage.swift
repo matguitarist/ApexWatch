@@ -69,13 +69,13 @@ struct WatchPage: View {
                             Label(String(localized: "Battery & Clock"), systemImage: "battery.75percent")
                                 .font(.headline)
                             if let b = model.batteryInfo {
-                                infoRow(String(localized: "Battery"), "\(b.level)%\(b.charging ? " (Charging)" : "")")
+                                infoRow(String(localized: "Battery"), b.charging ? String(localized: "\(HealthMetric.oxygen.text(Double(b.level))), charging") : HealthMetric.oxygen.text(Double(b.level)))
                             }
                             if let t = model.watchTime {
                                 infoRow(String(localized: "Watch Time"), t.formatted)
                             }
                             if let p = model.userProfile {
-                                let kg = String(format: "%.1f kg", Double(p.weightGrams) / 1000.0)
+                                let kg = String(localized: "\((Double(p.weightGrams) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(.app))) kg")
                                 infoRow(String(localized: "Profile"), String(localized: "\(p.age) years, \(p.heightCm) cm, \(kg)"))
                             }
                         }
@@ -83,6 +83,8 @@ struct WatchPage: View {
                         if let g = model.dailyGoals {
                             GoalsCard(goals: g).id(g)
                         }
+                        if let alarms = model.alarms { AlarmsCard(alarms: alarms) }
+                        if let reminders = model.reminders { RemindersCard(reminders: reminders).id(reminders) }
                         if let monitoring = model.health.monitoring {
                             MonitoringCard(monitoring: monitoring).id(monitoring)
                         }
@@ -112,7 +114,7 @@ struct WatchPage: View {
                                     step: 5
                                 )
                                 .frame(width: 112)
-                                Text("\(model.screenBrightness.level)%")
+                                Text(HealthMetric.oxygen.text(Double(model.screenBrightness.level)))
                                     .font(.callout.monospacedDigit())
                                     .frame(width: 40, alignment: .trailing)
                             }
@@ -129,7 +131,14 @@ struct WatchPage: View {
                                 Text(String(localized: "Medium")).tag(VibrationStrength.medium)
                                 Text(String(localized: "Strong")).tag(VibrationStrength.strong)
                             }
-                            Toggle(String(localized: "HR Alert (\(model.hrAlert.minBpm)–\(model.hrAlert.maxBpm) BPM)"), isOn: $model.hrAlert.enabled)
+                            if model.raiseToWake != nil {
+                                Toggle(String(localized: "Raise to Wake"), isOn: Binding(get: { model.raiseToWake?.isOn ?? false }, set: { model.raiseToWake = RaiseToWake(isOn: $0) }))
+                            }
+                            Toggle(String(localized: "Heart Rate Alert"), isOn: $model.hrAlert.enabled)
+                            if model.hrAlert.enabled {
+                                Stepper(String(localized: "Above \(model.hrAlert.maxBpm) bpm"), value: $model.hrAlert.maxBpm, in: 100...220, step: 5)
+                                Stepper(String(localized: "Below \(model.hrAlert.minBpm) bpm"), value: $model.hrAlert.minBpm, in: 35...90, step: 5)
+                            }
                         }
                     }
                     .gridProbe("watch-cards", area: "detail")

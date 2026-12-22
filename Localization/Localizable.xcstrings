@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ kg": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg"
+          }
+        }
+      }
+    },
     "%@ km": {
       "localizations": {
         "fr": {
@@ -87,6 +97,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "%@, charging": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, en charge"
           }
         }
       }
@@ -181,12 +201,32 @@
         }
       }
     },
+    "%lld measures are outside your usual range.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mesures sortent de votre plage habituelle."
+          }
+        }
+      }
+    },
     "%lld min": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur %lld"
           }
         }
       }
@@ -311,6 +351,26 @@
         }
       }
     },
+    "Above %lld bpm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus de %lld bpm"
+          }
+        }
+      }
+    },
+    "Above usual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus"
+          }
+        }
+      }
+    },
     "Accent color": {
       "localizations": {
         "fr": {
@@ -361,6 +421,26 @@
         }
       }
     },
+    "Add Alarm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une alarme"
+          }
+        }
+      }
+    },
+    "Add Alarm…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une alarme…"
+          }
+        }
+      }
+    },
     "Add Task": {
       "localizations": {
         "fr": {
@@ -391,12 +471,32 @@
         }
       }
     },
+    "Alarms": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarmes"
+          }
+        }
+      }
+    },
     "Anaerobic": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Anaérobie"
+          }
+        }
+      }
+    },
+    "Analog": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À aiguilles"
           }
         }
       }
@@ -611,6 +711,36 @@
         }
       }
     },
+    "Bedtime counts once you have worn the watch for a few nights.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’heure du coucher compte après quelques nuits avec la montre."
+          }
+        }
+      }
+    },
+    "Below %lld bpm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En dessous de %lld bpm"
+          }
+        }
+      }
+    },
+    "Below usual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En dessous"
+          }
+        }
+      }
+    },
     "Best Day": {
       "localizations": {
         "fr": {
@@ -661,22 +791,12 @@
         }
       }
     },
-    "Built-in Apple Watch–inspired faces and your custom designs, ready to push over BLE.": {
+    "Built-in faces and your own designs, ready to send to the watch.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadrans intégrés inspirés de l’Apple Watch et vos créations, prêts à être transférés par BLE."
-          }
-        }
-      }
-    },
-    "Built-in Presets": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Préréglages intégrés"
+            "value": "Des cadrans intégrés et vos propres créations, prêts à envoyer à la montre."
           }
         }
       }
@@ -697,6 +817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calories (KCAL)"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
@@ -931,6 +1061,16 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
     "Designer": {
       "localizations": {
         "fr": {
@@ -967,6 +1107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couleur des chiffres"
+          }
+        }
+      }
+    },
+    "Digital": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numériques"
           }
         }
       }
@@ -1031,6 +1181,26 @@
         }
       }
     },
+    "Do Not Disturb on a schedule": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas déranger à heures fixes"
+          }
+        }
+      }
+    },
+    "Drink water": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boire de l’eau"
+          }
+        }
+      }
+    },
     "Duration": {
       "localizations": {
         "fr": {
@@ -1051,6 +1221,36 @@
         }
       }
     },
+    "Edit Alarm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l’alarme"
+          }
+        }
+      }
+    },
+    "Edit this alarm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier cette alarme"
+          }
+        }
+      }
+    },
+    "Edit…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier…"
+          }
+        }
+      }
+    },
     "Elliptical": {
       "localizations": {
         "fr": {
@@ -1066,7 +1266,37 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aux %lld min"
+            "value": "Toutes les %lld min"
+          }
+        }
+      }
+    },
+    "Every day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les jours"
+          }
+        }
+      }
+    },
+    "Everything is in your usual range.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est dans votre plage habituelle."
+          }
+        }
+      }
+    },
+    "Excellent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excellent"
           }
         }
       }
@@ -1111,12 +1341,32 @@
         }
       }
     },
+    "Fair": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyen"
+          }
+        }
+      }
+    },
     "Fat burn": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Brûle-graisses"
+          }
+        }
+      }
+    },
+    "Few interruptions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peu d’interruptions"
           }
         }
       }
@@ -1241,22 +1491,22 @@
         }
       }
     },
+    "Good": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon"
+          }
+        }
+      }
+    },
     "HIIT": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "HIIT"
-          }
-        }
-      }
-    },
-    "HR Alert (%lld–%lld BPM)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alerte FC (%lld–%lld BPM)"
           }
         }
       }
@@ -1337,6 +1587,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fréquence cardiaque (BPM)"
+          }
+        }
+      }
+    },
+    "Heart Rate Alert": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte de fréquence cardiaque"
+          }
+        }
+      }
+    },
+    "Heart Rate Asleep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence en dormant"
           }
         }
       }
@@ -1491,12 +1761,32 @@
         }
       }
     },
+    "Interval": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalle"
+          }
+        }
+      }
+    },
     "Jump Rope": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Corde à sauter"
+          }
+        }
+      }
+    },
+    "Label": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
           }
         }
       }
@@ -1517,6 +1807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "7 derniers jours"
+          }
+        }
+      }
+    },
+    "Last Night": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuit dernière"
           }
         }
       }
@@ -1557,6 +1857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Journaliser les trames BLE 0x8800/0x9900 et les champs Protobuf décodés"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faible"
           }
         }
       }
@@ -1671,6 +1981,16 @@
         }
       }
     },
+    "Move after sitting too long": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouger après être resté assis"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "fr": {
@@ -1751,6 +2071,16 @@
         }
       }
     },
+    "No alarms. The watch wakes you with a long vibration.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune alarme. La montre vous réveille par une longue vibration."
+          }
+        }
+      }
+    },
     "No readings": {
       "localizations": {
         "fr": {
@@ -1801,6 +2131,26 @@
         }
       }
     },
+    "Once": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois"
+          }
+        }
+      }
+    },
+    "One measure is outside your usual range.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une mesure sort de votre plage habituelle."
+          }
+        }
+      }
+    },
     "Opens %@": {
       "localizations": {
         "fr": {
@@ -1837,6 +2187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marche extérieure"
+          }
+        }
+      }
+    },
+    "Personal Best": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record personnel"
           }
         }
       }
@@ -1931,12 +2291,42 @@
         }
       }
     },
+    "Raise to Wake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lever pour allumer"
+          }
+        }
+      }
+    },
     "Range": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Période"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels"
+          }
+        }
+      }
+    },
+    "Reminders updated on the watch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels mis à jour sur la montre."
           }
         }
       }
@@ -2021,6 +2411,16 @@
         }
       }
     },
+    "Score %lld, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Score de %lld, %@"
+          }
+        }
+      }
+    },
     "Screen Timeout": {
       "localizations": {
         "fr": {
@@ -2101,6 +2501,16 @@
         }
       }
     },
+    "Sleep Score": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Score de sommeil"
+          }
+        }
+      }
+    },
     "Soccer": {
       "localizations": {
         "fr": {
@@ -2167,6 +2577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Démarrage du transfert…"
+          }
+        }
+      }
+    },
+    "Steady bedtime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coucher régulier"
           }
         }
       }
@@ -2371,6 +2791,16 @@
         }
       }
     },
+    "Time asleep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps de sommeil"
+          }
+        }
+      }
+    },
     "Time synced.": {
       "localizations": {
         "fr": {
@@ -2467,6 +2897,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transfert en cours…"
+          }
+        }
+      }
+    },
+    "Usual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habituel"
+          }
+        }
+      }
+    },
+    "Usually %@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’habitude de %@ à %@"
           }
         }
       }
@@ -2621,6 +3071,16 @@
         }
       }
     },
+    "Wear your watch to bed for a week to see your usual range.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portez votre montre la nuit pendant une semaine pour voir votre plage habituelle."
+          }
+        }
+      }
+    },
     "Wear your watch, then sync it to see your steps, heart rate, sleep and workouts here.": {
       "localizations": {
         "fr": {
@@ -2647,6 +3107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jour de la semaine"
+          }
+        }
+      }
+    },
+    "Weekdays": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En semaine"
           }
         }
       }
@@ -2697,6 +3167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yoga"
+          }
+        }
+      }
+    },
+    "You usually fall asleep around %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous vous endormez d’habitude vers %@."
           }
         }
       }

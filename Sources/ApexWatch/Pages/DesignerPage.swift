@@ -154,11 +154,10 @@ struct DesignerPage: View {
                     Toggle(String(localized: "Battery Icon"), isOn: $model.activeDocument.showBattery)
                     Toggle(String(localized: "Weekday"), isOn: $model.activeDocument.showWeekday)
                     Toggle(String(localized: "Date"), isOn: $model.activeDocument.showDate)
-                    if model.activeDocument.style != .california && model.activeDocument.style != .numeralsDuo && model.activeDocument.style != .minimalist {
-                        Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate)
-                        Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps)
-                        Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories)
-                    }
+                    let numbers = model.activeDocument.style.numbers
+                    if numbers.contains(.heartRate) { Toggle(String(localized: "Heart Rate (BPM)"), isOn: $model.activeDocument.showHeartRate) }
+                    if numbers.contains(.steps) { Toggle(String(localized: "Steps"), isOn: $model.activeDocument.showSteps) }
+                    if numbers.contains(.calories) { Toggle(String(localized: "Calories (KCAL)"), isOn: $model.activeDocument.showCalories) }
                 }
 
                 Section(String(localized: "Preview Simulation")) {

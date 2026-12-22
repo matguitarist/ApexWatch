@@ -70,7 +70,7 @@ public struct HealthAnalytics: Sendable {
     /// Every stretch of sleep, oldest first.
     public let sessions: [SleepSession]
     private let totals: [String: DayTotal]
-    private let sleepByDay: [Date: TimeInterval]
+    private let sleepByDay: [Date: [SleepSession]]
 
     public init(_ database: HealthDatabase, calendar: Calendar = .current) {
         self.database = database
@@ -78,7 +78,7 @@ public struct HealthAnalytics: Sendable {
         totals = Dictionary(database.totals.map { ($0.day, $0) }, uniquingKeysWith: { $1 })
         let sessions = Self.sessions(database.sleep)
         self.sessions = sessions
-        sleepByDay = sessions.reduce(into: [:]) { $0[calendar.startOfDay(for: $1.end), default: 0] += $1.asleep }
+        sleepByDay = Dictionary(grouping: sessions) { calendar.startOfDay(for: $0.end) }
     }
 
     // MARK: Days
@@ -92,7 +92,7 @@ public struct HealthAnalytics: Sendable {
     /// The day's total, or average for readings. nil when nothing was recorded.
     public func value(_ metric: HealthMetric, on date: Date) -> Double? {
         let start = calendar.startOfDay(for: date)
-        if metric == .sleep { return sleepByDay[start] }
+        if metric == .sleep { return sleepByDay[start].map { $0.reduce(0) { $0 + $1.asleep } } }
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return nil }
         let bucket = bucket(metric, from: start, to: end)
         guard metric.isTotal, let total = totals[Self.dayKey(start, calendar: calendar)] else { return bucket?.value }
@@ -195,7 +195,7 @@ public struct HealthAnalytics: Sendable {
 
     /// The day's longest stretch of sleep.
     public func mainSleep(on date: Date) -> SleepSession? {
-        sessions.filter { calendar.isDate($0.end, inSameDayAs: date) }.max { $0.asleep < $1.asleep }
+        sleepByDay[calendar.startOfDay(for: date)]?.max { $0.asleep < $1.asleep }
     }
 
     // MARK: Parts
@@ -221,7 +221,7 @@ public struct HealthAnalytics: Sendable {
         }
     }
 
-    private func readings(_ metric: HealthMetric, from start: Date, to end: Date) -> ArraySlice<Reading> {
+    func readings(_ metric: HealthMetric, from start: Date, to end: Date) -> ArraySlice<Reading> {
         Self.slice(all(metric), from: start, to: end)
     }
 
@@ -238,7 +238,7 @@ public struct HealthAnalytics: Sendable {
                             low: Double(low), high: Double(high))
     }
 
-    private func days(from start: Date, to end: Date) -> [Date] {
+    func days(from start: Date, to end: Date) -> [Date] {
         var days: [Date] = []
         var day = start
         while day < end, let next = calendar.date(byAdding: .day, value: 1, to: day) {

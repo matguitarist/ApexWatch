@@ -47,6 +47,9 @@ struct SleepPage: View {
                 .padding(Space.lg)
                 .cardBackground()
                 .gridProbe("sleep-chart", area: "detail")
+                if range == .day, let score = health.sleepScore(on: model.health.date) {
+                    SleepScoreCard(score: score, usualBedtime: health.usualBedtime(before: model.health.date))
+                }
                 if !nights.isEmpty { stages }
             }
             .padding(Space.margin)

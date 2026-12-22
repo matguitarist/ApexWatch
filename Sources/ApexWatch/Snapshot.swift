@@ -1,3 +1,4 @@
+import ApexWatchKit
 import AppKit
 import AppTestKit
 import SwiftUI
@@ -19,6 +20,10 @@ enum Snapshot {
                 if let page = pages.first(where: { name == "\($0.rawValue)-week" }) { model.sidebar = page }
             }
             model.health.range = .day
+            await run.shoot("watch-alarm", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
+                model.sidebar = .watch
+                model.editingAlarm = AlarmDraft(alarm: model.alarms?.first ?? Alarm(), isNew: false)
+            }, hide: { model.editingAlarm = nil })
             await run.shootSettings(
                 tabs: SettingsTab.allCases.map(\.rawValue),
                 open: { openSettings() },
