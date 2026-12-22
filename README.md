@@ -1,5 +1,7 @@
 # ApexWatch
 
+> [Version française](README.fr.md)
+
 A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Watch** (East Apex / Zhuhai Jieli JL SoC). It keeps your health data on your own device: no account, no cloud.
 
 - **Health:** daily summary with goal rings, activity, heart rate, sleep stages, blood oxygen, stress, and workouts, by day, week, month, or year. Export as JSON or a spreadsheet.
@@ -9,6 +11,13 @@ A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Wat
 The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sets alarms and reminders, has a home screen widget, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
 
 These readings are for wellness, not for medical use.
+
+## Download
+
+- **Mac:** [ApexWatch.dmg](https://github.com/matguitarist/ApexWatch/releases/latest/download/ApexWatch.dmg), for macOS 26 or later.
+- **Android:** [ApexWatch.apk](https://github.com/matguitarist/ApexWatch/releases/latest/download/ApexWatch.apk), for Android 14 or later.
+
+The watch talks to one device at a time: disconnect it from ApexWear, or from the other app, before you connect.
 
 ## Build
 

@@ -16,7 +16,7 @@
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSBluetoothAlwaysUsageDescription</key><string>ApexWatch uses Bluetooth to connect to your Apex Fit PLUS smartwatch, sync time, and upload custom watchfaces.</string>
 <key>SUFeedURL</key><string>https://github.com/matguitarist/ApexWatch/releases/latest/download/appcast.xml</string>
-<key>SUPublicEDKey</key><string></string>
+<key>SUPublicEDKey</key><string>D+uYWThJXC/QnGR7YFwTxVuCg2ye2rwHyH49BXf/88I=</string>
 <key>SUEnableInstallerLauncherService</key><false/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
