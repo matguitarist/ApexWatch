@@ -29,6 +29,7 @@ import io.github.matguitarist.apexwatch.watch.WatchService
 import io.github.matguitarist.apexwatch.watch.WeatherSource
 
 private enum class Tab { Summary, Workouts, Watch, Settings }
+private enum class Sub { Apps, Alarms, Reminders }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
         } else if (settings.now.address != null) {
             WatchService.start(this)
         }
-        setContent { ApexTheme { App(page) } }
+        setContent { ApexTheme { if (page == "widget") WidgetPreview() else App(page) } }
     }
 
     override fun onStart() {
@@ -68,7 +69,7 @@ private fun App(page: String?) {
 
     var tab by rememberSaveable { mutableStateOf(Tab.entries.firstOrNull { it.name.equals(page, true) } ?: Tab.Summary) }
     var metric by rememberSaveable { mutableStateOf(HealthMetric.entries.firstOrNull { page?.startsWith(it.name, true) == true }) }
-    var apps by rememberSaveable { mutableStateOf(false) }
+    var sub by rememberSaveable { mutableStateOf(Sub.entries.firstOrNull { page?.startsWith(it.name, true) == true }) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { watch.messages.collect { snackbar.showSnackbar(context.getString(it)) } }
 
@@ -90,7 +91,7 @@ private fun App(page: String?) {
                         Tab.Watch -> Icons.Rounded.Watch to R.string.watch
                         Tab.Settings -> Icons.Rounded.Settings to R.string.settings
                     }
-                    NavigationBarItem(tab == t, { tab = t; metric = null; apps = false }, { Icon(icon, null) }, label = { Text(stringResource(title), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible, style = MaterialTheme.typography.labelSmall) })
+                    NavigationBarItem(tab == t, { tab = t; metric = null; sub = null }, { Icon(icon, null) }, label = { Text(stringResource(title), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible, style = MaterialTheme.typography.labelSmall) })
                 }
             }
         },
@@ -105,17 +106,22 @@ private fun App(page: String?) {
                     MetricScreen(shown, data, state.checking, link == LinkState.Ready && state.syncing == null, watch::check, { metric = null },
                         if (page?.endsWith("-day") == true) HealthRange.Day else HealthRange.Week)
                 }
-                apps -> {
-                    BackHandler { apps = false }
-                    AppsScreen(settings, prefs) { apps = false }
+                sub != null -> {
+                    val back = { sub = null }
+                    BackHandler(onBack = back)
+                    when (sub) {
+                        Sub.Alarms -> AlarmsScreen(watch, state, link == LinkState.Ready, back, startNew = page == "alarms-new")
+                        Sub.Reminders -> RemindersScreen(watch, state, link == LinkState.Ready, back)
+                        else -> AppsScreen(settings, prefs, back)
+                    }
                 }
                 else -> {
                     BackHandler(tab != Tab.Summary) { tab = Tab.Summary }
                     when (tab) {
                         Tab.Summary -> SummaryScreen(data, link, state, if (page != null && page != "live") System.currentTimeMillis() - 240_000 else prefs.lastSync, ::connect, watch::syncNow, { watch.setMonitoring(Monitoring.recommended) }, { metric = it }, { tab = Tab.Workouts })
                         Tab.Workouts -> WorkoutsScreen(data)
-                        Tab.Watch -> WatchScreen(watch, link, state, data?.database?.goals, ::connect) { watch.forget(); WatchService.stop(context) }
-                        Tab.Settings -> SettingsScreen(settings, prefs) { apps = true }
+                        Tab.Watch -> WatchScreen(watch, link, state, data?.database?.goals, ::connect, { sub = Sub.Alarms }, { sub = Sub.Reminders }) { watch.forget(); WatchService.stop(context) }
+                        Tab.Settings -> SettingsScreen(settings, prefs) { sub = Sub.Apps }
                     }
                 }
             }

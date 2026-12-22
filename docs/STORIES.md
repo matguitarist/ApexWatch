@@ -151,3 +151,18 @@ Acceptance:
 - [unit] `shared/health-cases.json` passes in Kotlin.
 - [live] The phone stays connected in the background and forwards a notification to the watch.
 Status: in_progress (built, unit test passes; the live check with the watch is still to do: `tools/live-android.sh`)
+
+### S-017 Set alarms and reminders from the phone
+As the user, I add, edit and delete the watch's alarms, and choose move and water reminders, heart rate alerts, a Do Not Disturb schedule, raise to wake and how long the screen stays on.
+Acceptance:
+- [unit] Each message reads back as it was written, and keeps the fields the app doesn't show.
+- [snap] Alarms and Reminders in light and dark, English and French.
+- [live] An alarm set on the phone rings on the watch, and each setting reads back the same.
+Status: in_progress (the live check is still to do)
+
+### S-018 See my day on the home screen
+As the user, I put a widget on the home screen with today's steps, my last heart rate and last night's sleep.
+Acceptance:
+- [snap] The widget in light and dark.
+- [live] It follows a sync.
+Status: in_progress (the live check is still to do)

@@ -11,7 +11,10 @@ import kotlin.random.Random
 object Seed {
     fun show(watch: Watch) = watch.show(
         database(LocalDate.now()),
-        WatchState(WatchInfo("000000000000000000", "Apex Fit PLUS Smart Watch", "AP0.1B1.0R0.3"), Battery(false, 82), Monitoring.recommended, 75, Vibration.Medium),
+        WatchState(WatchInfo("000000000000000000", "Apex Fit PLUS Smart Watch", "AP0.1B1.0R0.3"), Battery(false, 82), Monitoring.recommended, 75, Vibration.Medium,
+            alarms = listOf(Alarm(1, 6, 45, 0b0111110), Alarm(2, 9, 0, 0b1000001, on = false), Alarm(3, 13, 30)),
+            move = MoveReminder(on = true), water = WaterReminder(), heartAlert = HeartRateAlert(on = true), quiet = DoNotDisturb(scheduled = true),
+            screenSeconds = 10, raiseToWake = true),
     )
 
     fun database(today: LocalDate, now: Int = (System.currentTimeMillis() / 1000).toInt()): HealthDatabase {

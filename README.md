@@ -6,7 +6,7 @@ A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Wat
 - **Watch:** goals, all-day monitoring, brightness, vibration, clock, find my watch.
 - **Watchfaces:** a gallery, a designer, and upload to the watch.
 
-The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
+The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sets alarms and reminders, has a home screen widget, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
 
 These readings are for wellness, not for medical use.
 
@@ -50,7 +50,11 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
   - `msg_id = 20`: Weather (`f2` now, `f3` place, `f4` one message per day)
   - `msg_id = 26`: HeartRateAlert (high/low bpm)
   - `msg_id = 44`: DeviceCapabilities (feature flags)
-  - `msg_id = 45`: SedentaryReminder
+  - `msg_id = 13`: Do Not Disturb (`f1` schedule on, `f2`-`f5` from and to, `f6` the watch's own switch, which wins)
+  - `msg_id = 18`: Move reminder (`f1` minutes, `f2` days, `f3`-`f6` from and to, `f7` steps, `f8` 11 on, 10 off)
+  - `msg_id = 22`: Alarms (`f1` 0 add, 1 edit, 2 delete, `f2` id, `f3` the alarms; days are bits from Sunday); the answer is `23` (`f1` 0 taken)
+  - `msg_id = 28`: Raise to wake (`f1` on)
+  - `msg_id = 45`: Reminders by type (`f1` 0 drink water, 1 wash hands, 2 medicine)
   - `msg_id = 12`: Device operation (`10` ring the watch, `11` stop)
   - `msg_id = 17`: All-day heart rate interval (minutes, `0` off)
   - `msg_id = 29`: Ask for a kind of health history (1 to 10); the records come on `8803`

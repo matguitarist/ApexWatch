@@ -11,6 +11,7 @@ import io.github.matguitarist.apexwatch.core.*
 import io.github.matguitarist.apexwatch.health.HealthConnect
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -24,6 +25,14 @@ data class WatchState(
     val monitoring: Monitoring? = null,
     val brightness: Int? = null,
     val vibration: Vibration? = null,
+    // null until the watch answers: a watch without the feature never does, and the screens leave it out.
+    val alarms: List<Alarm>? = null,
+    val move: MoveReminder? = null,
+    val water: WaterReminder? = null,
+    val heartAlert: HeartRateAlert? = null,
+    val quiet: DoNotDisturb? = null,
+    val screenSeconds: Int? = null,
+    val raiseToWake: Boolean? = null,
     /** 0 to 1 while records come in. */
     val syncing: Float? = null,
     val checking: SpotCheck? = null,
@@ -94,7 +103,7 @@ class Watch(private val context: Context, private val settings: Settings, folder
         delay(300)
         conversation.withLock {
             command(setTime(ZonedDateTime.now(), DateFormat.is24HourFormat(context)))
-            for (id in listOf(3, 9, 15, 17, 50, 51, 7, 53)) read(id)
+            for (id in listOf(3, 9, 15, 17, 50, 51, 7, 53, 8, 28, 22, 13, 26, 18, 45)) read(id)
         }
         sendWeather()
         if (System.currentTimeMillis() - settings.now.lastSync > SYNC_EVERY) sync()
@@ -147,6 +156,13 @@ class Watch(private val context: Context, private val settings: Settings, folder
             9 -> _state.update { it.copy(battery = Battery.from(frame)) }
             7 -> _state.update { it.copy(brightness = frame.fields[1]) }
             53 -> _state.update { it.copy(vibration = Vibration.from(frame)) }
+            22 -> _state.update { it.copy(alarms = Alarm.list(frame)) }
+            18 -> _state.update { it.copy(move = MoveReminder.from(frame)) }
+            45 -> WaterReminder.from(frame)?.let { water -> _state.update { it.copy(water = water) } }
+            26 -> _state.update { it.copy(heartAlert = HeartRateAlert.from(frame)) }
+            13 -> _state.update { it.copy(quiet = DoNotDisturb.from(frame)) }
+            8 -> _state.update { it.copy(screenSeconds = frame.fields[1]) }
+            28 -> _state.update { it.copy(raiseToWake = frame.fields[1] != 0) }
             17, 50, 51 -> _state.update { it.copy(monitoring = (it.monitoring ?: Monitoring()).reading(frame)) }
             15 -> database.update { (it ?: HealthDatabase()).copy(goals = DailyGoals.from(frame)) }
         }
@@ -168,8 +184,9 @@ class Watch(private val context: Context, private val settings: Settings, folder
 
     /** Sends a command; true when the watch says it took it. */
     private suspend fun command(frame: EAFrame): Boolean {
-        val reply = ask(frame) { c, f -> c == "8801" && f.id == 1 && f.fields[1] == frame.id }
-        val taken = reply != null && reply.fields[2] == 0
+        // Alarms have an answer of their own (23), with the result first.
+        val reply = ask(frame) { c, f -> c == "8801" && (f.id == 1 && f.fields[1] == frame.id || frame.id == 22 && f.id == 23) }
+        val taken = reply != null && reply.fields[if (reply.id == 23) 1 else 2] == 0
         Log.i(TAG, "command ${frame.id}: ${if (reply == null) "no answer" else if (taken) "taken" else "refused ${reply.fields[2]}"}")
         return taken
     }
@@ -283,6 +300,17 @@ class Watch(private val context: Context, private val settings: Settings, folder
     fun setGoals(value: DailyGoals) = apply(listOf(value.frame()), 15)
     fun setVibration(value: Vibration) = apply(listOf(value.frame()), 53)
     fun setBrightness(percent: Int) = apply(listOf(io.github.matguitarist.apexwatch.core.setBrightness(percent)), 7)
+
+    fun setMove(value: MoveReminder) = apply(listOf(value.frame()), 18)
+    fun setWater(value: WaterReminder) = apply(listOf(value.frame()), 45)
+    fun setHeartAlert(value: HeartRateAlert) = apply(listOf(value.frame()), 26)
+    fun setQuiet(value: DoNotDisturb) = apply(listOf(value.frame()), 13)
+    fun setScreenSeconds(seconds: Int) = apply(listOf(setScreenTimeout(seconds)), 8)
+    fun setRaiseToWake(on: Boolean) = apply(listOf(io.github.matguitarist.apexwatch.core.setRaiseToWake(on)), 28)
+
+    fun addAlarm(alarm: Alarm) = apply(listOf(alarm.scheduled(LocalDateTime.now()).add()), 22)
+    fun editAlarm(alarm: Alarm) = apply(listOf(alarm.scheduled(LocalDateTime.now()).edit()), 22)
+    fun deleteAlarm(alarm: Alarm) = apply(listOf(alarm.delete()), 22)
 
     fun find(on: Boolean) {
         _state.update { it.copy(finding = on) }

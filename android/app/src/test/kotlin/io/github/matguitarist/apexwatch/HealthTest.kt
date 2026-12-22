@@ -103,6 +103,44 @@ class HealthTest {
         assertEquals("10fbffffffffffffffff01", ProtoWriter().number(2, -5).toByteArray().hex())
     }
 
+    @Test fun alarmsRoundTrip() {
+        val alarm = Alarm(3, 6, 0, days = 0b0111110, label = "Travail", snoozeMinutes = 5)
+        val sent = alarm.edit()
+        assertEquals(22, sent.id)
+        assertEquals(1, sent.fields[1])
+        assertEquals(3, sent.fields[2])
+        assertEquals(listOf(alarm), Alarm.list(sent))
+        // Adding carries no id: the watch gives one.
+        assertEquals(0, alarm.copy(id = 0).add().fields[2])
+        assertEquals(2, alarm.delete().fields[1])
+        // Reminders that aren't alarms are left alone, and an empty list is a list.
+        assertEquals(emptyList<Alarm>(), Alarm.list(EAFrame(22) { message(3) { number(1, 3); number(3, 9) } }))
+        assertEquals(emptyList<Alarm>(), Alarm.list(EAFrame(22)))
+    }
+
+    @Test fun oneTimeAlarmsGetTheNextDay() {
+        val now = LocalDateTime.of(2026, 12, 31, 8, 0)
+        assertEquals(LocalDate.of(2026, 12, 31), Alarm(hour = 9).scheduled(now).date)
+        assertEquals(LocalDate.of(2027, 1, 1), Alarm(hour = 7).scheduled(now).date)
+        assertEquals(LocalDate.of(2027, 1, 1), Alarm(hour = 8).scheduled(now).date)
+        assertNull(Alarm(hour = 9, days = 1, date = LocalDate.of(2026, 1, 1)).scheduled(now).date)
+    }
+
+    @Test fun remindersKeepWhatTheyDontShow() {
+        val move = MoveReminder(true, 45, TimeWindow.of(8, 30, 0, 0), 62, 30, listOf(1, 12, 0, 13, 0))
+        assertEquals(move, MoveReminder.from(move.frame()))
+        assertEquals(11, move.frame().fields[8])
+        assertEquals(10, move.copy(on = false).frame().fields[8])
+        assertEquals(MoveReminder(), MoveReminder.from(EAFrame(18)))
+        val water = WaterReminder(true, 90, TimeWindow.of(0, 0, 22, 15), 127, 2)
+        assertEquals(water, WaterReminder.from(water.frame()))
+        assertNull(WaterReminder.from(EAFrame(45) { number(1, 1) }))
+        val alert = HeartRateAlert(true, 150, 50)
+        assertEquals(alert, HeartRateAlert.from(alert.frame()))
+        val quiet = DoNotDisturb(true, TimeWindow.of(23, 0, 6, 30))
+        assertEquals(quiet, DoNotDisturb.from(quiet.frame()))
+    }
+
     @Test fun forecastBecomesAWatchMessage() {
         // A real answer from Open-Meteo, for Paris.
         val json = """{"latitude":48.897175,"longitude":2.2927868,"generationtime_ms":0.16415119171142578,"utc_offset_seconds":3600,"timezone":"Europe/Paris","timezone_abbreviation":"GMT+1","elevation":36.0,"current_units":{"time":"unixtime","interval":"seconds","temperature_2m":"°C"},"current":{"time":1797911100,"interval":900,"temperature_2m":7.9},"daily_units":{"time":"unixtime","weather_code":"wmo code","temperature_2m_max":"°C","temperature_2m_min":"°C","sunrise":"unixtime","sunset":"unixtime","uv_index_max":"","relative_humidity_2m_mean":"%"},"daily":{"time":[1797894000,1797980400],"weather_code":[63,61],"temperature_2m_max":[9.5,10.8],"temperature_2m_min":[5.9,5.4],"sunrise":[1797925329,1798011757],"sunset":[1797955004,1798041437],"uv_index_max":[1.20,0.45],"relative_humidity_2m_mean":[80,83]}}"""

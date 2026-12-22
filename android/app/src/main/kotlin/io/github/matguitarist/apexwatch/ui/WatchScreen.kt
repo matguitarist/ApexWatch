@@ -25,12 +25,13 @@ import io.github.matguitarist.apexwatch.ble.LinkState
 import io.github.matguitarist.apexwatch.core.*
 import io.github.matguitarist.apexwatch.watch.Watch
 import io.github.matguitarist.apexwatch.watch.WatchState
+import java.time.LocalTime
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun WatchScreen(watch: Watch, link: LinkState, state: WatchState, goals: DailyGoals?, onConnect: () -> Unit, onForget: () -> Unit) {
+fun WatchScreen(watch: Watch, link: LinkState, state: WatchState, goals: DailyGoals?, onConnect: () -> Unit, openAlarms: () -> Unit, openReminders: () -> Unit, onForget: () -> Unit) {
     val ready = link == LinkState.Ready
     Page(stringResource(R.string.watch)) {
         if (!ready) ConnectCard(link, onConnect)
@@ -41,6 +42,13 @@ fun WatchScreen(watch: Watch, link: LinkState, state: WatchState, goals: DailyGo
                 Note(stringResource(if (it.charging) R.string.charging else R.string.battery))
             }
             OutlinedButton({ watch.find(!state.finding) }) { Text(stringResource(if (state.finding) R.string.stop_ringing else R.string.find_watch)) }
+        }
+        if (ready) Card {
+            state.alarms?.let { alarms ->
+                val on = alarms.filter { it.on }.map { clock(LocalTime.of(it.hour, it.minute)) }
+                OpenRow(stringResource(R.string.alarms), if (on.isEmpty()) stringResource(R.string.alarms_none_on) else on.joinToString(", "), openAlarms)
+            }
+            OpenRow(stringResource(R.string.reminders), stringResource(R.string.reminders_note), openReminders)
         }
         SectionTitle(stringResource(R.string.monitoring))
         Card {
@@ -63,6 +71,11 @@ fun WatchScreen(watch: Watch, link: LinkState, state: WatchState, goals: DailyGo
                 Note(stringResource(R.string.percent, level.roundToInt()))
             }
             Slider(level, { level = it }, enabled = ready, valueRange = 10f..100f, onValueChangeFinished = { watch.setBrightness(level.roundToInt()) })
+            state.screenSeconds?.let { seconds ->
+                Text(stringResource(R.string.screen_timeout), style = MaterialTheme.typography.bodyLarge)
+                Choice((listOf(5, 10, 15, 20, 30) + seconds).distinct().sorted().map { it to it.toString() }, seconds, ready, watch::setScreenSeconds)
+            }
+            state.raiseToWake?.let { SwitchRow(stringResource(R.string.raise_to_wake), stringResource(R.string.raise_to_wake_note), it, ready, watch::setRaiseToWake) }
             Text(stringResource(R.string.vibration), style = MaterialTheme.typography.bodyLarge)
             val names = listOf(Vibration.Off to R.string.off, Vibration.Light to R.string.vibration_light, Vibration.Medium to R.string.vibration_medium, Vibration.Strong to R.string.vibration_strong)
             Choice(names.map { (v, name) -> v to stringResource(name) }, state.vibration, ready, watch::setVibration)
