@@ -8,6 +8,22 @@ A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Wat
 - **Watch:** goals, all-day monitoring, brightness, vibration, clock, find my watch.
 - **Watchfaces:** 24 faces, digital and analog, with days and labels in English or French, a designer, and upload to the watch.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/summary-dark.webp">
+  <img src="docs/screenshots/summary-light.webp" alt="ApexWatch daily health summary with goal rings, heart rate, sleep, and activity">
+</picture>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gallery-dark.webp">
+    <img src="docs/screenshots/gallery-light.webp" width="49%" alt="ApexWatch watchface gallery">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/designer-dark.webp">
+    <img src="docs/screenshots/designer-light.webp" width="49%" alt="ApexWatch watchface designer">
+  </picture>
+</p>
+
 The Android app in `android/` does the same on a phone and takes over from ApexWear: it stays connected in the background, syncs health records, shows notifications and calls on the watch, rings the phone when the watch looks for it, sets alarms and reminders, has a home screen widget, sends the weather, and can copy records to Health Connect. Both apps read each other's health exports.
 
 These readings are for wellness, not for medical use.
@@ -96,3 +112,7 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
 ## Thanks
 
 The health messages were worked out with the help of [blerivo](https://github.com/Vestcodes/blerivo) (Apache-2.0) and East Apex's public SDK headers. No code was copied from either.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
