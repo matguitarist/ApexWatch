@@ -9,9 +9,9 @@ struct ContentView: View {
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
-            List(SidebarItem.allCases, selection: $model.sidebar) { item in
-                Label(item.title, systemImage: item.symbol)
-                    .tag(item)
+            List(selection: $model.sidebar) {
+                Section("Health") { rows(SidebarItem.healthPages) }
+                Section("Watch") { rows(SidebarItem.watchPages) }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
             .listStyle(.sidebar)
@@ -26,9 +26,21 @@ struct ContentView: View {
         }
     }
 
+    private func rows(_ pages: [SidebarItem]) -> some View {
+        ForEach(pages) { page in
+            Label(page.title, systemImage: page.symbol).tag(page)
+        }
+    }
+
     @ViewBuilder
     private var detailPage: some View {
         switch model.sidebar {
+        case .summary:  SummaryPage()
+        case .activity: MetricPage(page: .activity, metrics: [.steps, .energy, .distance, .activeTime])
+        case .heart:    MetricPage(page: .heart, metrics: [.heartRate, .restingHeartRate])
+        case .sleep:    SleepPage()
+        case .vitals:   MetricPage(page: .vitals, metrics: [.oxygen, .stress])
+        case .workouts: WorkoutsPage()
         case .watch:
             WatchPage()
         case .gallery:

@@ -40,6 +40,33 @@ public struct EAFrame: Sendable, Equatable {
     }
 }
 
+/// Joins the pieces of one channel into frames, and skips bytes that belong to no frame.
+public struct FrameBuffer: Sendable {
+    private var bytes = Data()
+
+    public init() {}
+
+    public mutating func append(_ piece: Data) -> [EAFrame] {
+        bytes.append(piece)
+        var frames: [EAFrame] = []
+        while let start = bytes.firstIndex(of: 0xEA) {
+            bytes = Data(bytes[start...])
+            if let (frame, consumed) = EAFrame.decode(from: bytes) {
+                frames.append(frame)
+                bytes = Data(bytes.dropFirst(consumed))
+                continue
+            }
+            guard bytes.count >= 3 else { return frames }
+            let total = 4 + Int(bytes[1]) + Int(bytes[2]) << 8
+            // The whole frame is here but broken: look for the next start byte.
+            guard bytes.count >= total else { return frames }
+            bytes = Data(bytes.dropFirst())
+        }
+        bytes = Data()
+        return frames
+    }
+}
+
 public struct WatchInfo: Sendable, Equatable {
     public let watchId: String
     public let watchType: String
@@ -194,12 +221,12 @@ public struct UserProfile: Sendable, Equatable {
     }
 }
 
-public struct DailyGoals: Sendable, Equatable {
-    public let steps: Int
-    public let calories: Int
-    public let distanceMeters: Int
-    public let sportSeconds: Int
-    public let sleepSeconds: Int
+public struct DailyGoals: Sendable, Hashable, Codable {
+    public var steps: Int
+    public var calories: Int
+    public var distanceMeters: Int
+    public var sportSeconds: Int
+    public var sleepSeconds: Int
 
     public init(steps: Int, calories: Int, distanceMeters: Int, sportSeconds: Int, sleepSeconds: Int) {
         self.steps = steps
@@ -300,20 +327,66 @@ public struct HeartRateAlert: Sendable, Equatable {
     }
 }
 
-public struct DialSlot: Sendable, Equatable {
-    public var index: Int
-
-    public init(index: Int) {
-        self.index = max(1, min(10, index))
-    }
+/// How strongly the watch vibrates (message 53).
+public enum VibrationStrength: Int, Sendable, CaseIterable {
+    case light = 0, medium = 1, strong = 2, off = 3
 
     public init(protobuf data: Data) {
-        let fields = Protobuf.decode(data)
-        index = max(1, min(10, fields.first(where: { $0.number == 1 })?.value.int ?? 1))
+        let raw = Protobuf.decode(data).first(where: { $0.number == 1 })?.value.int ?? 0
+        self = VibrationStrength(rawValue: raw) ?? .medium
     }
 
     public func encodeFrame() -> EAFrame {
-        EAFrame(msgId: 53, payload: Data(Protobuf.encodeVarintField(1, UInt64(index))))
+        EAFrame(msgId: 53, payload: Data(Protobuf.encodeNonZero(1, rawValue)))
+    }
+}
+
+/// What the watch measures by itself: heart rate (message 17), oxygen during sleep (50) and stress (51).
+public struct HealthMonitoring: Sendable, Hashable {
+    /// Minutes between heart rate readings, 0 for off.
+    public var heartRateMinutes: Int
+    public var sleepOxygen: Bool
+    public var stress: Bool
+
+    public init(heartRateMinutes: Int = 0, sleepOxygen: Bool = false, stress: Bool = false) {
+        self.heartRateMinutes = heartRateMinutes
+        self.sleepOxygen = sleepOxygen
+        self.stress = stress
+    }
+
+    public static let recommended = HealthMonitoring(heartRateMinutes: 10, sleepOxygen: true, stress: true)
+    static let intervalMinutes = 30
+
+    /// Takes one of the three replies; false for any other message.
+    @discardableResult
+    public mutating func read(_ frame: EAFrame) -> Bool {
+        let first = Protobuf.decode(frame.payload).first(where: { $0.number == 1 })?.value.int ?? 0
+        switch frame.msgId {
+        case 17: heartRateMinutes = first
+        case 50: sleepOxygen = first != 0
+        case 51: stress = first != 0
+        default: return false
+        }
+        return true
+    }
+
+    public func encodeFrames() -> [EAFrame] {
+        func toggle(_ id: UInt16, _ on: Bool) -> EAFrame {
+            let fields = on ? Protobuf.encodeNonZero(1, 1) + Protobuf.encodeNonZero(2, Self.intervalMinutes) : []
+            return EAFrame(msgId: id, payload: Data(fields))
+        }
+        return [
+            EAFrame(msgId: 17, payload: Data(Protobuf.encodeNonZero(1, heartRateMinutes))),
+            toggle(50, sleepOxygen),
+            toggle(51, stress),
+        ]
+    }
+}
+
+/// Makes the watch ring and vibrate (message 12).
+public enum FindWatch {
+    public static func frame(on: Bool) -> EAFrame {
+        EAFrame(msgId: 12, payload: Data(Protobuf.encodeNonZero(1, on ? 10 : 11)))
     }
 }
 

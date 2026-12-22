@@ -13,7 +13,7 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
     private var pendingNotify = 0
     private var readyFired = false
 
-    private var rxBuffers: [String: Data] = [:]
+    private var rxBuffers: [String: FrameBuffer] = [:]
     private var onReady: (() -> Void)?
     private var onFrame: ((String, EAFrame) -> Void)?
     private var onTxFrame: ((String, EAFrame) -> Void)?
@@ -21,6 +21,8 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
     private var onError: ((String) -> Void)?
     private var onDisconnect: ((String?) -> Void)?
     private var scanTimeout: DispatchWorkItem?
+    /// A write the watch refused: the channel and why.
+    public var onWriteError: ((String, String) -> Void)?
 
     public var isReady: Bool {
         readyFired && peripheral?.state == .connected
@@ -79,10 +81,13 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         onTxFrame?(channel, frame)
         let data = frame.encode()
         let mtu = max(20, p.maximumWriteValueLength(for: .withoutResponse))
+        // Commands and health acknowledgements use writes the watch confirms, so a failed one is reported.
+        let confirmed = channel != "9901" && targetChar.properties.contains(.write)
+        let type: CBCharacteristicWriteType = confirmed ? .withResponse : .withoutResponse
         var offset = 0
         while offset < data.count {
             let end = min(offset + mtu, data.count)
-            p.writeValue(data.subdata(in: offset..<end), for: targetChar, type: .withoutResponse)
+            p.writeValue(data.subdata(in: offset..<end), for: targetChar, type: type)
             offset = end
         }
     }
@@ -177,6 +182,10 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         checkReady()
     }
 
+    public func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+        if let error { onWriteError?(characteristic.uuid.uuidString, error.localizedDescription) }
+    }
+
     public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         pendingNotify -= 1
         checkReady()
@@ -196,12 +205,8 @@ public final class ApexBLEClient: NSObject, CBCentralManagerDelegate, CBPeripher
         let uuid = characteristic.uuid.uuidString
         onRawPacket?(uuid, data)
 
-        var buf = rxBuffers[uuid] ?? Data()
-        buf.append(data)
-        while let (frame, consumed) = EAFrame.decode(from: buf) {
-            buf = Data(buf.dropFirst(consumed))
+        for frame in rxBuffers[uuid, default: FrameBuffer()].append(data) {
             onFrame?(uuid, frame)
         }
-        rxBuffers[uuid] = buf
     }
 }

@@ -110,3 +110,44 @@ Acceptance:
 - [self] `tools/l10n-check.sh` passes with zero missing French translations.
 - [snap] French light and dark snapshots show no clipped labels.
 Status: todo
+
+## M4 Health (0.4.0)
+
+### S-012 Sync health records without losing any
+As the user, I sync the watch and its records are kept on my Mac, even if the app quits halfway.
+Screens: summary
+Acceptance:
+- [unit] Every record kind decodes from `shared/health-cases.json`, and records merge by time without duplicates.
+- [unit] A frame is on disk before the watch is told to forget it, and is replayed after a crash.
+- [live] A sync with a real Apex Fit PLUS ends cleanly and saves today's totals. History records are still to be seen from a real watch.
+Status: in_progress
+
+### S-013 See my day and my trends
+As the user, I open Summary for today's rings, latest readings, last night and the last 7 days, and open each measure by day, week, month or year.
+Screens: summary, activity, heart, sleep, vitals, workouts
+Acceptance:
+- [self] Sample data fills every page.
+- [snap] Every page in light and dark, English and French.
+Status: done
+
+### S-014 Choose what the watch records
+As the user, I set all-day heart rate, stress, sleep oxygen and my goals from the Watch page.
+Screens: watch
+Acceptance:
+- [live] Monitoring written to a real watch reads back the same.
+Status: done
+
+### S-015 Take my data with me
+As the user, I export my health data as JSON or a spreadsheet, and import it on another device.
+Acceptance:
+- [self] An export imports back; a file that isn't one is refused.
+Status: done
+
+## M5 Android (0.5.0)
+
+### S-016 Replace ApexWear on the phone
+As the user, I use ApexWatch on Android for health, notifications, calls, find phone, weather and watch settings, so I can remove ApexWear.
+Acceptance:
+- [unit] `shared/health-cases.json` passes in Kotlin.
+- [live] The phone stays connected in the background and forwards a notification to the watch.
+Status: in_progress

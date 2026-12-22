@@ -9,6 +9,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum SidebarItem: String, CaseIterable, Identifiable {
+    case summary
+    case activity
+    case heart
+    case sleep
+    case vitals
+    case workouts
     case watch
     case gallery
     case designer
@@ -16,8 +22,17 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    static let healthPages: [SidebarItem] = [.summary, .activity, .heart, .sleep, .vitals, .workouts]
+    static let watchPages: [SidebarItem] = [.watch, .gallery, .designer, .log]
+
     var title: String {
         switch self {
+        case .summary:  String(localized: "Summary")
+        case .activity: String(localized: "Activity")
+        case .heart:    String(localized: "Heart")
+        case .sleep:    String(localized: "Sleep")
+        case .vitals:   String(localized: "Vitals")
+        case .workouts: String(localized: "Workouts")
         case .watch:    String(localized: "Watch")
         case .gallery:  String(localized: "Gallery")
         case .designer: String(localized: "Designer")
@@ -27,6 +42,12 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .summary:  "heart.text.square"
+        case .activity: "figure.walk"
+        case .heart:    "heart"
+        case .sleep:    "bed.double"
+        case .vitals:   "waveform.path.ecg"
+        case .workouts: "figure.run"
         case .watch:    "applewatch"
         case .gallery:  "square.grid.2x2"
         case .designer: "paintbrush"
@@ -58,8 +79,9 @@ struct UploadProgress: Equatable {
 final class AppModel {
     let store: WatchStore
     let logModel: LogViewerModel
+    let health: HealthModel
 
-    var sidebar: SidebarItem = .watch
+    var sidebar: SidebarItem = .summary
     var settingsTab: SettingsTab = .general
     var language: AppLanguage = AppLanguage.current {
         didSet { if language != oldValue { language.apply() } }
@@ -81,7 +103,8 @@ final class AppModel {
     var screenBrightness: ScreenBrightness = ScreenBrightness(level: 70)
     var screenTimeout: ScreenTimeout = ScreenTimeout(seconds: 10)
     var hrAlert: HeartRateAlert = HeartRateAlert(enabled: false, maxBpm: 160, minBpm: 45)
-    var dialSlot: DialSlot = DialSlot(index: 1)
+    var vibration: VibrationStrength = .medium
+    var isFindingWatch = false
     var statusBanner: String?
 
     // Gallery & Designer state
@@ -97,17 +120,25 @@ final class AppModel {
     var importedDialName: String?
     var uploadProgress: UploadProgress?
 
+    // Health sync state, used by AppModel+Health.
+    var healthUpload = HealthUpload()
+    var healthTimeouts = 0
+    var healthWatchdog: Task<Void, Never>?
+
     private var bleClient: ApexBLEClient?
     private var keepAliveTimer: Timer?
+    private var keepAliveTicks = 0
+    private var refreshWatchdog: Task<Void, Never>?
     private var activeFrameHandler: ((String, EAFrame) -> Void)?
 
     var isBusy: Bool {
-        connectionState == .connecting || uploadProgress != nil
+        connectionState == .connecting || uploadProgress != nil || health.isSyncing || health.checking != nil
     }
 
     init(store: WatchStore) {
         self.store = store
         self.logModel = LogViewerModel(store: store.log)
+        self.health = HealthModel(store: Store.makeHealthStore(), log: store.log)
         let saved = store.load()
         self.customDials = saved.customDials
 
@@ -142,7 +173,8 @@ final class AppModel {
         screenBrightness = ScreenBrightness(level: 75)
         screenTimeout = ScreenTimeout(seconds: 10)
         hrAlert = HeartRateAlert(enabled: true, maxBpm: 165, minBpm: 45)
-        dialSlot = DialSlot(index: 1)
+        health.monitoring = .recommended
+        health.show(SeedData.health(goals: dailyGoals), syncedAt: Date().addingTimeInterval(-240))
         store.log.post(.info, "Connected to Apex Fit PLUS Smart Watch (AP0.1B1.0R0.3)", source: "BLE")
         store.log.post(.info, "Compiled 12 built-in watchface presets", source: "Dial")
     }
@@ -253,7 +285,7 @@ final class AppModel {
 
     // MARK: - Live BLE Operations (Persistent Connection)
 
-    private func ensureConnected(onReady: @escaping (ApexBLEClient) -> Void) {
+    func ensureConnected(onReady: @escaping (ApexBLEClient) -> Void) {
         if let client = bleClient, client.isReady {
             onReady(client)
             return
@@ -276,6 +308,7 @@ final class AppModel {
                     let summary = Protobuf.inlineSummary(frame.payload)
                     self.store.log.post(.info, "RX [\(channel)] msg=\(frame.msgId) (\(frame.payload.count)B): \(summary)", source: "BLE-PKT")
                 }
+                self.receiveHealth(channel: channel, frame: frame, client: client)
                 if channel == "8801" && frame.msgId == 9 {
                     self.batteryInfo = BatteryInfo(protobuf: frame.payload)
                 }
@@ -288,9 +321,12 @@ final class AppModel {
             },
             onDisconnect: { [weak self] reason in
                 guard let self else { return }
+                // A new connection may already have replaced this one.
+                guard self.bleClient === client || self.bleClient == nil else { return }
                 self.stopKeepAlive()
                 self.uploadProgress = nil
                 self.activeFrameHandler = nil
+                self.stopHealth(String(localized: "The watch disconnected. What it sent so far is saved."))
                 if let reason {
                     self.connectionState = .error(reason)
                     self.store.log.post(.warning, "Disconnected: \(reason)", source: "BLE")
@@ -304,6 +340,7 @@ final class AppModel {
                 self.stopKeepAlive()
                 self.uploadProgress = nil
                 self.activeFrameHandler = nil
+                self.stopHealth(err)
                 self.connectionState = .error(err)
                 self.statusBanner = err
                 self.store.log.post(.error, err, source: "BLE")
@@ -317,7 +354,11 @@ final class AppModel {
         keepAliveTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, let client = self.bleClient, client.isReady, self.uploadProgress == nil else { return }
+                guard self.health.checking == nil else { return }
                 client.send(.getRequest(targetMsgId: 9))
+                self.keepAliveTicks += 1
+                // Every 15 minutes, so today's numbers stay current.
+                if self.keepAliveTicks % 30 == 0 { self.syncHealth() }
             }
         }
     }
@@ -329,6 +370,8 @@ final class AppModel {
 
     func disconnectWatch() {
         stopKeepAlive()
+        stopHealth(String(localized: "The watch disconnected. What it sent so far is saved."))
+        isFindingWatch = false
         activeFrameHandler = nil
         uploadProgress = nil
         bleClient?.disconnect()
@@ -337,25 +380,32 @@ final class AppModel {
     }
 
     func refreshWatchInfo() {
-        guard !Store.isOverridden else { return }
+        guard !Store.isSimulated else { return }
         ensureConnected { [weak self] client in
             guard let self else { return }
-            let queries: [UInt64] = [3, 9, 5, 4, 15, 7, 8, 26, 53]
+            let queries: [UInt64] = [3, 9, 5, 4, 15, 7, 8, 26, 53, 17, 50, 51]
             var idx = 0
 
             @MainActor func next() {
+                self.refreshWatchdog?.cancel()
                 if idx >= queries.count {
                     self.activeFrameHandler = nil
+                    Task { self.syncHealth() }
                     self.connectionState = .connected
                     self.store.log.post(.info, "Watch info refreshed", source: "BLE")
                     return
                 }
                 client.send(.getRequest(targetMsgId: queries[idx]))
                 idx += 1
+                // The watch leaves some questions unanswered.
+                self.refreshWatchdog = Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    if !Task.isCancelled { next() }
+                }
             }
 
             self.activeFrameHandler = { [weak self] channel, frame in
-                guard let self, channel == "8801" else { return }
+                guard let self, channel == "8801", idx > 0, UInt64(frame.msgId) == queries[idx - 1] else { return }
                 switch frame.msgId {
                 case 3:  self.watchInfo = WatchInfo(protobuf: frame.payload)
                 case 4:  self.userProfile = UserProfile(protobuf: frame.payload)
@@ -365,7 +415,7 @@ final class AppModel {
                 case 9:  self.batteryInfo = BatteryInfo(protobuf: frame.payload)
                 case 15: self.dailyGoals = DailyGoals(protobuf: frame.payload)
                 case 26: self.hrAlert = HeartRateAlert(protobuf: frame.payload)
-                case 53: self.dialSlot = DialSlot(protobuf: frame.payload)
+                case 53: self.vibration = VibrationStrength(protobuf: frame.payload)
                 default: break
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { next() }
@@ -379,9 +429,9 @@ final class AppModel {
             screenBrightness.encodeFrame(),
             screenTimeout.encodeFrame(),
             hrAlert.encodeFrame(),
-            dialSlot.encodeFrame(),
+            vibration.encodeFrame(),
         ]
-        if Store.isOverridden {
+        if Store.isSimulated {
             statusBanner = String(localized: "Watch settings updated.")
             return
         }
@@ -394,13 +444,13 @@ final class AppModel {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(frames.count) * 0.08 + 0.1) {
                 self.statusBanner = String(localized: "Watch settings applied.")
-                self.store.log.post(.info, "Applied brightness=\(self.screenBrightness.level)%, timeout=\(self.screenTimeout.seconds)s, slot=\(self.dialSlot.index)", source: "BLE")
+                self.store.log.post(.info, "Applied brightness=\(self.screenBrightness.level)%, timeout=\(self.screenTimeout.seconds)s, vibration=\(self.vibration)", source: "BLE")
             }
         }
     }
 
     func syncMacTime() {
-        guard !Store.isOverridden else {
+        guard !Store.isSimulated else {
             watchTime = WatchTime(date: Date())
             statusBanner = String(localized: "Time synced.")
             return
@@ -457,7 +507,7 @@ final class AppModel {
         uploadProgress = UploadProgress(dialName: name, sentBytes: 0, totalBytes: total, statusText: String(localized: "Connecting…"))
         statusBanner = nil
 
-        if Store.isOverridden {
+        if Store.isSimulated {
             uploadProgress = nil
             statusBanner = String(localized: "Simulated push of \"\(name)\" complete.")
             return

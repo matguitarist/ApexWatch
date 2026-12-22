@@ -1,0 +1,126 @@
+{
+  "note": "Frames from channel 8803 and what both apps must decode from them. The Swift and Kotlin tests read this file.",
+  "cases": [
+    {
+      "name": "activity",
+      "frame": "ea1800b90b0802121208a89caed806107818942320a846283c305cef",
+      "ack": "ea0700b80b08b9171002ef",
+      "expect": {
+        "activity": [
+          {
+            "t": 1795919400,
+            "steps": 120,
+            "cal": 4500,
+            "cm": 9000,
+            "sec": 60,
+            "bpm": 92
+          }
+        ]
+      }
+    },
+    {
+      "name": "sleep",
+      "frame": "ea1800ba0b0803120808a89caed8061004120808b0aaaed8061005ef",
+      "ack": "ea0700b80b08ba171003ef",
+      "expect": {
+        "sleep": [
+          {
+            "t": 1795919400,
+            "node": 4
+          },
+          {
+            "t": 1795921200,
+            "node": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "heart rate, bad time dropped",
+      "frame": "ea1800bb0b0801120808ffffffff0f1046120808a89caed8061048ef",
+      "ack": "ea0700b80b08bb171001ef",
+      "expect": {
+        "heartRate": [
+          {
+            "t": 1795919400,
+            "v": 72
+          }
+        ]
+      }
+    },
+    {
+      "name": "oxygen, first piece",
+      "frame": "ea0c00be0b120808a89caed8061061ef",
+      "ack": "ea0500b80b08be17ef",
+      "expect": {
+        "oxygen": [
+          {
+            "t": 1795919400,
+            "v": 97
+          }
+        ]
+      }
+    },
+    {
+      "name": "stress, level ignored",
+      "frame": "ea0e00bf0b120a08a89caed806102a1802ef",
+      "ack": "ea0500b80b08bf17ef",
+      "expect": {
+        "stress": [
+          {
+            "t": 1795919400,
+            "v": 42
+          }
+        ]
+      }
+    },
+    {
+      "name": "resting heart rate",
+      "frame": "ea0e00c20b0803120808a89caed806103aef",
+      "ack": "ea0700b80b08c2171003ef",
+      "expect": {
+        "restingHeartRate": [
+          {
+            "t": 1795919400,
+            "v": 58
+          }
+        ]
+      }
+    },
+    {
+      "name": "workout",
+      "frame": "ea4d00bd0b08031247080510a89caed80618b0aaaed80620e01228f0930930c09a0c38880e4001480250035804600568067080017d0000f4418001078801089001a00198014ba0010ca801a501b0015aef",
+      "ack": "ea0700b80b08bd171003ef",
+      "expect": {
+        "workouts": [
+          {
+            "t": 1795919400,
+            "end": 1795921200,
+            "sport": 5,
+            "steps": 2400,
+            "cal": 150000,
+            "cm": 200000,
+            "sec": 1800,
+            "avgBpm": 128,
+            "maxBpm": 165,
+            "minBpm": 90,
+            "zones": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown type",
+      "frame": "ea0400bc0b0802ef",
+      "ack": "ea0700b80b08bc171002ef",
+      "expect": {}
+    }
+  ]
+}

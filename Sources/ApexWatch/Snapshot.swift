@@ -13,6 +13,12 @@ enum Snapshot {
                     model.sidebar = page
                 }
             }
+            // The health pages again over a week.
+            await run.shootPages(SidebarItem.healthPages.dropFirst().dropLast().map { "\($0.rawValue)-week" }) { name in
+                model.health.range = .week
+                if let page = pages.first(where: { name == "\($0.rawValue)-week" }) { model.sidebar = page }
+            }
+            model.health.range = .day
             await run.shootSettings(
                 tabs: SettingsTab.allCases.map(\.rawValue),
                 open: { openSettings() },

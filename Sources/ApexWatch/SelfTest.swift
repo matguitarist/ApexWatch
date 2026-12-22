@@ -25,6 +25,30 @@ enum SelfTest {
         let dials = AppleDials.buildAll()
         t.check("all 12 built-in presets compile under 512 KB", dials.count == 12 && dials.allSatisfy { $0.binary.count <= DialBinary.maxFlashBytes })
 
+        // Health: a frame is on disk before the upload ends, an import adds without replacing, goals survive.
+        let healthStore = Store.makeHealthStore()
+        let health = HealthModel(store: healthStore, log: store.log)
+        t.check("health data starts empty", health.database.isEmpty)
+        health.beginUpload()
+        do {
+            try health.receive(EAFrame(msgId: 3003, payload: Data(hex: "0801120808a89caed8061048") ?? Data()))
+            t.check("a health frame is saved before it is acknowledged", HealthStore.frames(in: healthStore.journalURL).count == 1)
+            t.check("health pages wait for the end of the upload", health.database.isEmpty)
+            health.endUpload(error: "test")
+            t.check("an interrupted upload keeps its records", health.database.heartRate == [Reading(t: 1_795_919_400, v: 72)])
+
+            var phone = HealthDatabase()
+            phone.merge(.heartRate([Reading(t: 1_795_919_500, v: 80)]))
+            try health.importData(JSONEncoder().encode(phone))
+            t.check("importing adds to the records", healthStore.load().heartRate.map(\.v) == [72, 80])
+            t.check("a file that isn't an export is refused", (try? health.importData(Data("[]".utf8))) == nil)
+        } catch {
+            t.check("health data saves: \(error.localizedDescription)", false)
+        }
+        let seeded = HealthAnalytics(SeedData.health(goals: nil))
+        t.check("sample data fills every page", HealthMetric.allCases.allSatisfy { !seeded.buckets($0, .month, containing: Date()).isEmpty })
+        t.check("page shortcuts fit the number keys", SidebarItem.allCases.count <= 10)
+
         t.finish()
     }
 }

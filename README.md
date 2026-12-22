@@ -1,11 +1,18 @@
 # ApexWatch
 
-A macOS Swift CLI (`CoreBluetooth`) for communicating with the **Apex Fit PLUS Smart Watch** (East Apex / Zhuhai Jieli JL SoC).
+A Mac app, and a `CoreBluetooth` command line, for the **Apex Fit PLUS Smart Watch** (East Apex / Zhuhai Jieli JL SoC). It keeps your health data on your own device: no account, no cloud.
+
+- **Health:** daily summary with goal rings, activity, heart rate, sleep stages, blood oxygen, stress, and workouts, by day, week, month, or year. Export as JSON or a spreadsheet.
+- **Watch:** goals, all-day monitoring, brightness, vibration, clock, find my watch.
+- **Watchfaces:** a gallery, a designer, and upload to the watch.
+
+These readings are for wellness, not for medical use.
 
 ## Build
 
 ```zsh
-swift build --scratch-path ~/Library/Developer/ApexWatch/build
+./build.sh                                                            # the app
+swift build --scratch-path ~/Library/Developer/ApexWatch/build        # the command line
 ```
 
 ## Usage
@@ -39,9 +46,16 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
   - `msg_id = 26`: HeartRateAlert (high/low bpm)
   - `msg_id = 44`: DeviceCapabilities (feature flags)
   - `msg_id = 45`: SedentaryReminder
-  - `msg_id = 53`: Current dial index
-  - `msg_id = 2001` (`8802`): Big-data sync complete
+  - `msg_id = 12`: Device operation (`10` ring the watch, `11` stop)
+  - `msg_id = 17`: All-day heart rate interval (minutes, `0` off)
+  - `msg_id = 29`: Ask for a kind of health history (1 to 10); the records come on `8803`
+  - `msg_id = 40`: Today's totals (steps, cal, cm, s)
+  - `msg_id = 48`: Start a reading (`f1`: 1 heart rate, 2 stress, 3 blood oxygen); the result is `2009` on `8802`
+  - `msg_id = 50`, `51`: Blood oxygen during sleep, stress (`f1` on, `f2` interval)
+  - `msg_id = 53`: Vibration (0 light, 1 medium, 2 strong, 3 off)
+  - `msg_id = 2001` (`8802`): Request from the watch (`0` find phone, `8` upload finished)
   - `msg_id = 2006` (`8802`): Negotiated MTU payload size
+  - `8803` history: `3001` activity, `3002` sleep, `3003` heart rate, `3005` workouts, `3006` blood oxygen, `3007` stress, `3010` resting heart rate. Answering with `3000` makes the watch erase what it sent, so ApexWatch writes the frame to disk first.
 - **Service `0x9900`** (`9901` control/notify, `9902` bulk write):
   - Dial upload protocol: `msg_id = 9001` start frame on `9901` (`f1=7` `user_wf`, `f3/f4=size`, `f5=CRC-16/CCITT-FALSE` as signed int16, `f6=0x06A00000`, `f7=2048` block size, `f8=1`, `f9=1`), followed by 2048-byte blocks on `9902` ACKed by `msg_id = 9000` (`f2=0` ready, `f2=3` block ACK + offset, `f2=5` complete).
 
@@ -60,3 +74,7 @@ Make sure your phone's Bluetooth is temporarily disconnected so the watch advert
   - **Type `11` — Live Counter (`136 B`):** `[type, sub, box_w:u16, box_h:u16, x:u16, y:u16, digits:u8, align:u8, spacing:u16, pad:u16, img_offs[30]:u32]`
     - `sub`: `3` = Heart Rate (3 digits), `4` = Steps (5 digits), `5` = Calories (4 digits)
 - **`0x20B8..`:** Raw LVGL `lv_img_header_t` images (`cf=4` Big-Endian RGB565, `cf=5` Big-Endian RGB565 + 8-bit Alpha), starting with the `160×186` menu preview at offset `0`.
+
+## Thanks
+
+The health messages were worked out with the help of [blerivo](https://github.com/search?q=blerivo&type=repositories) (Apache-2.0) and East Apex's public SDK headers. No code was copied from either.

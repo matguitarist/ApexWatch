@@ -31,8 +31,19 @@ struct ApexWatchApp: App {
             CommandMenu("Navigate") {
                 ForEach(Array(SidebarItem.allCases.enumerated()), id: \.element.id) { index, page in
                     Button(page.title) { model.sidebar = page }
-                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+                        .keyboardShortcut(KeyEquivalent(Character(String((index + 1) % 10))), modifiers: .command)
                 }
+            }
+            CommandGroup(after: .importExport) {
+                Button("Sync Health Data") { model.syncHealth() }
+                    .keyboardShortcut("r")
+                    .disabled(model.isBusy)
+                Divider()
+                Button("Import Health Data…") { model.health.importWithPanel() }
+                Button("Export Health Data…") { model.health.exportWithPanel(spreadsheet: false) }
+                    .disabled(model.health.database.isEmpty)
+                Button("Export as Spreadsheet…") { model.health.exportWithPanel(spreadsheet: true) }
+                    .disabled(model.health.database.isEmpty)
             }
         }
 
@@ -50,6 +61,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--selftest") {
             SelfTest.run()
         }
+        if CommandLine.arguments.contains("--livetest") {
+            LiveTest.run()
+            return
+        }
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         _ = AppUpdater.shared
@@ -59,7 +74,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 enum Store {
+    /// A test run, which never touches the watch unless APP_LIVE=1 asks for it.
     static var isOverridden: Bool { TestRun.isTestRun() }
+    static var isSimulated: Bool { isOverridden && ProcessInfo.processInfo.environment["APP_LIVE"] != "1" }
 
     static var folder: URL {
         let dir = URL.applicationSupportDirectory.appending(path: "ApexWatch", directoryHint: .isDirectory)
@@ -68,6 +85,13 @@ enum Store {
     }
 
     static var url: URL { TestRun.store() ?? folder.appending(path: "store.json") }
+
+    static func makeHealthStore() -> HealthStore {
+        let base = url.deletingPathExtension()
+        return HealthStore(fileURL: isOverridden
+            ? base.deletingLastPathComponent().appending(path: "\(base.lastPathComponent)-health.json")
+            : folder.appending(path: "health.json"))
+    }
 
     static func makeStore() -> WatchStore {
         let logURL: URL

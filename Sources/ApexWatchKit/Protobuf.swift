@@ -12,7 +12,7 @@ public enum ProtoValue: Sendable {
     }
 
     public var int: Int? {
-        uint64.map { Int($0) }
+        uint64.map { Int(clamping: $0) }
     }
 
     public var data: Data? {
@@ -69,7 +69,7 @@ public enum Protobuf {
                 fields.append(ProtoField(number: fieldNumber, value: .fixed64(Data(bytes[i..<i+8]))))
                 i += 8
             case 2:
-                guard let len = readVarint(), i + Int(len) <= bytes.count else { return fields }
+                guard let len = readVarint(), len <= UInt64(bytes.count - i) else { return fields }
                 fields.append(ProtoField(number: fieldNumber, value: .bytes(Data(bytes[i..<i+Int(len)]))))
                 i += Int(len)
             case 5:
@@ -97,6 +97,11 @@ public enum Protobuf {
 
     public static func encodeVarintField(_ fieldNumber: Int, _ value: UInt64) -> [UInt8] {
         encodeVarint(UInt64((fieldNumber << 3) | 0)) + encodeVarint(value)
+    }
+
+    /// proto3 leaves a zero out.
+    public static func encodeNonZero(_ fieldNumber: Int, _ value: Int) -> [UInt8] {
+        value > 0 ? encodeVarintField(fieldNumber, UInt64(value)) : []
     }
 
     public static func encodeBytesField(_ fieldNumber: Int, _ data: Data) -> [UInt8] {

@@ -11,12 +11,212 @@
         }
       }
     },
+    "%@ /km": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ /km"
+          }
+        }
+      }
+    },
+    "%@ a day, was %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par jour, contre %@"
+          }
+        }
+      }
+    },
+    "%@ isn't an ApexWatch health export.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’est pas une exportation de santé ApexWatch."
+          }
+        }
+      }
+    },
+    "%@ kcal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal"
+          }
+        }
+      }
+    },
+    "%@ km": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km"
+          }
+        }
+      }
+    },
+    "%@ km/h": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km/h"
+          }
+        }
+      }
+    },
+    "%@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ à %@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "%@. Synced %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Synchronisé %@."
+          }
+        }
+      }
+    },
+    "%lld bpm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bpm"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld h": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h"
+          }
+        }
+      }
+    },
+    "%lld h %lld min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min"
+          }
+        }
+      }
+    },
     "%lld layers": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld calques"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld to %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld à %lld"
+          }
+        }
+      }
+    },
+    "%lld to %lld today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld à %lld aujourd’hui"
+          }
+        }
+      }
+    },
+    "%lld years, %lld cm, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ans, %lld cm, %@"
           }
         }
       }
@@ -37,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld %% (%lld / %lld o)"
+          }
+        }
+      }
+    },
+    "%lld%% reached": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %% atteint"
           }
         }
       }
@@ -111,12 +321,32 @@
         }
       }
     },
-    "Active Dial Slot": {
+    "Active Energy": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadran actif"
+            "value": "Énergie active"
+          }
+        }
+      }
+    },
+    "Active Time": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps actif"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activité"
           }
         }
       }
@@ -137,6 +367,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter une tâche"
+          }
+        }
+      }
+    },
+    "Added the health data from %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données de santé de %@ ont été ajoutées."
+          }
+        }
+      }
+    },
+    "Aerobic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aérobie"
+          }
+        }
+      }
+    },
+    "Anaerobic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anaérobie"
           }
         }
       }
@@ -211,6 +471,46 @@
         }
       }
     },
+    "Average": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyenne"
+          }
+        }
+      }
+    },
+    "Average Heart Rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence cardiaque moyenne"
+          }
+        }
+      }
+    },
+    "Average Speed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse moyenne"
+          }
+        }
+      }
+    },
+    "Awake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éveil"
+          }
+        }
+      }
+    },
     "BLE MAC": {
       "localizations": {
         "fr": {
@@ -241,12 +541,42 @@
         }
       }
     },
+    "Badminton": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badminton"
+          }
+        }
+      }
+    },
     "Base Style": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Style de base"
+          }
+        }
+      }
+    },
+    "Baseball": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baseball"
+          }
+        }
+      }
+    },
+    "Basketball": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basketball"
           }
         }
       }
@@ -277,6 +607,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Icône de batterie"
+          }
+        }
+      }
+    },
+    "Best Day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure journée"
+          }
+        }
+      }
+    },
+    "Blood Oxygen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxygène sanguin"
+          }
+        }
+      }
+    },
+    "Blood oxygen and stress. These readings are for wellness, not for medical use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxygène sanguin et stress. Ces mesures servent au bien-être, pas à un usage médical."
+          }
+        }
+      }
+    },
+    "Blood oxygen during sleep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxygène sanguin pendant le sommeil"
           }
         }
       }
@@ -391,6 +761,16 @@
         }
       }
     },
+    "Climbing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalade"
+          }
+        }
+      }
+    },
     "Complications": {
       "localizations": {
         "fr": {
@@ -471,6 +851,26 @@
         }
       }
     },
+    "Cycling": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo"
+          }
+        }
+      }
+    },
+    "Daily Goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif quotidien"
+          }
+        }
+      }
+    },
     "Daily Goals": {
       "localizations": {
         "fr": {
@@ -481,12 +881,52 @@
         }
       }
     },
+    "Daily goals updated on the watch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectifs quotidiens mis à jour sur la montre."
+          }
+        }
+      }
+    },
+    "Dance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danse"
+          }
+        }
+      }
+    },
     "Date": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Date"
+          }
+        }
+      }
+    },
+    "Day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour"
+          }
+        }
+      }
+    },
+    "Deep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profond"
           }
         }
       }
@@ -591,6 +1031,46 @@
         }
       }
     },
+    "Duration": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée"
+          }
+        }
+      }
+    },
+    "Easy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facile"
+          }
+        }
+      }
+    },
+    "Elliptical": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elliptique"
+          }
+        }
+      }
+    },
+    "Every %lld min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aux %lld min"
+          }
+        }
+      }
+    },
     "Export .bin": {
       "localizations": {
         "fr": {
@@ -601,12 +1081,52 @@
         }
       }
     },
+    "Export Health Data…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les données de santé…"
+          }
+        }
+      }
+    },
+    "Export as Spreadsheet…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter en feuille de calcul…"
+          }
+        }
+      }
+    },
     "Exported %@.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ exporté."
+          }
+        }
+      }
+    },
+    "Fat burn": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brûle-graisses"
+          }
+        }
+      }
+    },
+    "Find Watch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver la montre"
           }
         }
       }
@@ -641,6 +1161,16 @@
         }
       }
     },
+    "From": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
+          }
+        }
+      }
+    },
     "Gallery": {
       "localizations": {
         "fr": {
@@ -657,6 +1187,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Général"
+          }
+        }
+      }
+    },
+    "Get new health data from the watch (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupérer les nouvelles données de santé de la montre (⌘R)"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif"
+          }
+        }
+      }
+    },
+    "Goal Streak": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint de suite"
+          }
+        }
+      }
+    },
+    "Goal: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif : %@"
+          }
+        }
+      }
+    },
+    "Golf": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golf"
+          }
+        }
+      }
+    },
+    "HIIT": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIIT"
           }
         }
       }
@@ -681,12 +1271,112 @@
         }
       }
     },
+    "Health": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santé"
+          }
+        }
+      }
+    },
+    "Health Monitoring": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivi de la santé"
+          }
+        }
+      }
+    },
+    "Health data could not be saved: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer les données de santé : %@"
+          }
+        }
+      }
+    },
+    "Health monitoring updated on the watch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivi de la santé mis à jour sur la montre."
+          }
+        }
+      }
+    },
+    "Heart": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cœur"
+          }
+        }
+      }
+    },
+    "Heart Rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence cardiaque"
+          }
+        }
+      }
+    },
     "Heart Rate (BPM)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Fréquence cardiaque (BPM)"
+          }
+        }
+      }
+    },
+    "Heart rate zones": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones de fréquence cardiaque"
+          }
+        }
+      }
+    },
+    "Highest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum"
+          }
+        }
+      }
+    },
+    "Hike": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Randonnée"
+          }
+        }
+      }
+    },
+    "Hockey": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hockey"
           }
         }
       }
@@ -701,12 +1391,32 @@
         }
       }
     },
+    "How much you move, from your watch's records.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos mouvements, d’après les relevés de votre montre."
+          }
+        }
+      }
+    },
     "Import .bin…": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Importer .bin…"
+          }
+        }
+      }
+    },
+    "Import Health Data…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des données de santé…"
           }
         }
       }
@@ -751,12 +1461,92 @@
         }
       }
     },
+    "Indoor Cycling": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo intérieur"
+          }
+        }
+      }
+    },
+    "Indoor Run": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course intérieure"
+          }
+        }
+      }
+    },
+    "Indoor Walk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche intérieure"
+          }
+        }
+      }
+    },
+    "Jump Rope": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corde à sauter"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Langue"
+          }
+        }
+      }
+    },
+    "Last 7 Days": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 derniers jours"
+          }
+        }
+      }
+    },
+    "Last Workout": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier entraînement"
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière mesure"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Léger"
           }
         }
       }
@@ -771,12 +1561,112 @@
         }
       }
     },
+    "Lowest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum"
+          }
+        }
+      }
+    },
+    "Make the watch ring and vibrate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire sonner et vibrer la montre"
+          }
+        }
+      }
+    },
+    "Martial Arts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arts martiaux"
+          }
+        }
+      }
+    },
+    "Maximum": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximale"
+          }
+        }
+      }
+    },
+    "Measure": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure"
+          }
+        }
+      }
+    },
+    "Measure Now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer maintenant"
+          }
+        }
+      }
+    },
+    "Measuring, keep still…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure en cours, ne bougez pas…"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyenne"
+          }
+        }
+      }
+    },
     "Model": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Modèle"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois"
+          }
+        }
+      }
+    },
+    "More frequent readings use more of the watch's battery.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des mesures plus fréquentes consomment plus de batterie."
           }
         }
       }
@@ -811,6 +1701,166 @@
         }
       }
     },
+    "Next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        }
+      }
+    },
+    "No Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune donnée"
+          }
+        }
+      }
+    },
+    "No Health Data Yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de données de santé"
+          }
+        }
+      }
+    },
+    "No Sleep Recorded": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun sommeil enregistré"
+          }
+        }
+      }
+    },
+    "No Workouts Yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore d’entraînement"
+          }
+        }
+      }
+    },
+    "No readings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune mesure"
+          }
+        }
+      }
+    },
+    "No sleep recorded last night": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun sommeil enregistré la nuit dernière"
+          }
+        }
+      }
+    },
+    "No workouts yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore d’entraînement"
+          }
+        }
+      }
+    },
+    "Nothing was recorded in this period.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’a été enregistré pendant cette période."
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
+          }
+        }
+      }
+    },
+    "Opens %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre %@"
+          }
+        }
+      }
+    },
+    "Outdoor Run": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course extérieure"
+          }
+        }
+      }
+    },
+    "Outdoor Swim": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natation en eau libre"
+          }
+        }
+      }
+    },
+    "Outdoor Walk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche extérieure"
+          }
+        }
+      }
+    },
+    "Pilates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilates"
+          }
+        }
+      }
+    },
+    "Pool Swim": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natation en piscine"
+          }
+        }
+      }
+    },
     "Preview Simulation": {
       "localizations": {
         "fr": {
@@ -827,6 +1877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aperçu de la couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Précédent"
           }
         }
       }
@@ -861,6 +1921,26 @@
         }
       }
     },
+    "REM": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paradoxal"
+          }
+        }
+      }
+    },
+    "Range": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période"
+          }
+        }
+      }
+    },
     "Reset": {
       "localizations": {
         "fr": {
@@ -887,6 +1967,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Redémarrer maintenant"
+          }
+        }
+      }
+    },
+    "Resting Heart Rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence au repos"
+          }
+        }
+      }
+    },
+    "Rowing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rameur"
           }
         }
       }
@@ -941,12 +2041,52 @@
         }
       }
     },
+    "Show the next period": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la période suivante"
+          }
+        }
+      }
+    },
+    "Show the previous period": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la période précédente"
+          }
+        }
+      }
+    },
     "Simulated push of \"%@\" complete.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Transfert simulé de « %@ » terminé."
+          }
+        }
+      }
+    },
+    "Skating": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patin"
+          }
+        }
+      }
+    },
+    "Skiing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ski"
           }
         }
       }
@@ -961,12 +2101,12 @@
         }
       }
     },
-    "Slot %lld": {
+    "Soccer": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Emplacement %lld"
+            "value": "Soccer"
           }
         }
       }
@@ -981,12 +2121,42 @@
         }
       }
     },
-    "Sport": {
+    "Stage": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sport"
+            "value": "Phase"
+          }
+        }
+      }
+    },
+    "Stages": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phases"
+          }
+        }
+      }
+    },
+    "Stairs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaliers"
+          }
+        }
+      }
+    },
+    "Start one from the watch's Workout menu, then sync.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancez-en un dans le menu Entraînement de la montre, puis synchronisez."
           }
         }
       }
@@ -1011,12 +2181,102 @@
         }
       }
     },
+    "Stop Ringing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter la sonnerie"
+          }
+        }
+      }
+    },
+    "Strength Training": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musculation"
+          }
+        }
+      }
+    },
+    "Stress": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stress"
+          }
+        }
+      }
+    },
+    "Stress during the day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stress pendant la journée"
+          }
+        }
+      }
+    },
+    "Strong": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forte"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumé"
+          }
+        }
+      }
+    },
+    "Sync Health Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchroniser les données de santé"
+          }
+        }
+      }
+    },
     "Sync Time": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Synchroniser l’heure"
+          }
+        }
+      }
+    },
+    "Sync Watch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchroniser la montre"
+          }
+        }
+      }
+    },
+    "Syncing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation"
           }
         }
       }
@@ -1031,12 +2291,72 @@
         }
       }
     },
+    "Table Tennis": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tennis de table"
+          }
+        }
+      }
+    },
+    "Take a reading with the watch on your wrist": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une mesure, la montre au poignet"
+          }
+        }
+      }
+    },
+    "Tennis": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tennis"
+          }
+        }
+      }
+    },
     "The new language applies after a restart.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "La nouvelle langue s’appliquera après le redémarrage."
+          }
+        }
+      }
+    },
+    "The watch disconnected. What it sent so far is saved.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La montre s’est déconnectée. Ce qu’elle a déjà envoyé est enregistré."
+          }
+        }
+      }
+    },
+    "The watch got no reading. Wear it snug on your wrist, keep still, and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La montre n’a obtenu aucune mesure. Ajustez-la bien au poignet, ne bougez pas et réessayez."
+          }
+        }
+      }
+    },
+    "The watch stopped answering. Wake it and sync again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La montre ne répond plus. Réveillez-la et synchronisez de nouveau."
           }
         }
       }
@@ -1061,12 +2381,62 @@
         }
       }
     },
+    "To": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        }
+      }
+    },
+    "Trail Run": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course en sentier"
+          }
+        }
+      }
+    },
+    "Turn On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
+          }
+        }
+      }
+    },
     "Turn off Bluetooth on your phone, wake the watch screen, and click Connect & Refresh.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Désactivez le Bluetooth sur votre téléphone, réveillez l’écran de la montre et cliquez sur Connecter et actualiser."
+          }
+        }
+      }
+    },
+    "Turn on monitoring to record heart rate every 10 minutes, stress, and blood oxygen during sleep.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez le suivi pour enregistrer la fréquence cardiaque toutes les 10 minutes, le stress et l’oxygène sanguin pendant le sommeil."
           }
         }
       }
@@ -1107,6 +2477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Vibration": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibration"
+          }
+        }
+      }
+    },
+    "Vitals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signes vitaux"
+          }
+        }
+      }
+    },
+    "Volleyball": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volleyball"
+          }
+        }
+      }
+    },
+    "Warm-up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échauffement"
           }
         }
       }
@@ -1201,12 +2611,252 @@
         }
       }
     },
+    "Wear the watch to bed, then sync in the morning.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portez la montre la nuit, puis synchronisez le matin."
+          }
+        }
+      }
+    },
+    "Wear your watch, then sync it to see your steps, heart rate, sleep and workouts here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portez votre montre, puis synchronisez-la pour voir ici vos pas, votre fréquence cardiaque, votre sommeil et vos entraînements."
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine"
+          }
+        }
+      }
+    },
     "Weekday": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Jour de la semaine"
+          }
+        }
+      }
+    },
+    "Workout": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entraînement"
+          }
+        }
+      }
+    },
+    "Workouts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entraînements"
+          }
+        }
+      }
+    },
+    "Workouts you start on the watch show up here after a sync.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les entraînements lancés sur la montre apparaissent ici après une synchronisation."
+          }
+        }
+      }
+    },
+    "Year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Année"
+          }
+        }
+      }
+    },
+    "Yoga": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoga"
+          }
+        }
+      }
+    },
+    "Your heart rate through the day. These readings are for wellness, not for medical use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre fréquence cardiaque au fil de la journée. Ces mesures servent au bien-être, pas à un usage médical."
+          }
+        }
+      }
+    },
+    "Your nights, filed under the morning you woke up. Stages are the watch's estimate.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos nuits, classées au matin du réveil. Les phases sont estimées par la montre."
+          }
+        }
+      }
+    },
+    "Your watch isn't measuring your heart rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre montre ne mesure pas votre fréquence cardiaque"
+          }
+        }
+      }
+    },
+    "a day on average": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par jour en moyenne"
+          }
+        }
+      }
+    },
+    "a night on average": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par nuit en moyenne"
+          }
+        }
+      }
+    },
+    "asleep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de sommeil"
+          }
+        }
+      }
+    },
+    "bpm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bpm"
+          }
+        }
+      }
+    },
+    "hours": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heures"
+          }
+        }
+      }
+    },
+    "kcal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
+          }
+        }
+      }
+    },
+    "km": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "km"
+          }
+        }
+      }
+    },
+    "min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min"
+          }
+        }
+      }
+    },
+    "of %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur %@"
+          }
+        }
+      }
+    },
+    "on average": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en moyenne"
+          }
+        }
+      }
+    },
+    "score, 0 to 100": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "score, de 0 à 100"
+          }
+        }
+      }
+    },
+    "steps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas"
+          }
+        }
+      }
+    },
+    "total": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "au total"
           }
         }
       }

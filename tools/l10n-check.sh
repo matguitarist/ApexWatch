@@ -13,7 +13,7 @@ expected=$(ls "$here"/Sources/ApexWatch/**/*.swift | wc -l)
 found=$(ls "$tmp"/*.stringsdata 2>/dev/null | wc -l)
 if (( found < expected )); then echo "L10N FAIL the build emitted $found of $expected string files"; exit 1; fi
 # Only check the SwiftUI app target strings; Kit and CLI stay English.
-rm -f "$tmp"/{Protobuf,EABleProtocol,BLEClient,DialBuilder,AppleDials,DialDocument,WatchStore,main}.stringsdata
+rm -f "$tmp"/{HealthRecords,HealthDatabase,HealthAnalytics,Protobuf,EABleProtocol,BLEClient,DialBuilder,AppleDials,DialDocument,WatchStore,main}.stringsdata
 echo '{"sourceLanguage":"en","strings":{},"version":"1.0"}' > "$tmp/Localizable.xcstrings"
 xcrun xcstringstool sync "$tmp/Localizable.xcstrings" --stringsdata "$tmp"/*.stringsdata
 python3 -I - "$tmp/Localizable.xcstrings" "$here/Localization/Localizable.xcstrings" <<'PY'

@@ -26,6 +26,13 @@ struct WatchPage: View {
                     .disabled(model.isBusy)
 
                     if model.connectionState == .connected {
+                        Button(model.isFindingWatch ? String(localized: "Stop Ringing") : String(localized: "Find Watch")) {
+                            model.findWatch(!model.isFindingWatch)
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(model.isBusy)
+                        .help(String(localized: "Make the watch ring and vibrate"))
+
                         Button(String(localized: "Disconnect")) {
                             model.disconnectWatch()
                         }
@@ -69,20 +76,15 @@ struct WatchPage: View {
                             }
                             if let p = model.userProfile {
                                 let kg = String(format: "%.1f kg", Double(p.weightGrams) / 1000.0)
-                                infoRow(String(localized: "Profile"), "\(p.age) yrs · \(p.heightCm) cm · \(kg)")
+                                infoRow(String(localized: "Profile"), String(localized: "\(p.age) years, \(p.heightCm) cm, \(kg)"))
                             }
                         }
 
                         if let g = model.dailyGoals {
-                            Card {
-                                Label(String(localized: "Daily Goals"), systemImage: "flame")
-                                    .font(.headline)
-                                infoRow(String(localized: "Steps"), "\(g.steps)")
-                                infoRow(String(localized: "Calories"), "\(g.calories / 1000) kcal")
-                                infoRow(String(localized: "Distance"), "\(g.distanceMeters / 1000) km")
-                                infoRow(String(localized: "Sport"), "\(g.sportSeconds / 60) min")
-                                infoRow(String(localized: "Sleep"), "\(g.sleepSeconds / 3600) h")
-                            }
+                            GoalsCard(goals: g).id(g)
+                        }
+                        if let monitoring = model.health.monitoring {
+                            MonitoringCard(monitoring: monitoring).id(monitoring)
                         }
 
                         Card {
@@ -121,10 +123,11 @@ struct WatchPage: View {
                                 Text(String(localized: "20 s")).tag(20)
                                 Text(String(localized: "30 s")).tag(30)
                             }
-                            Picker(String(localized: "Active Dial Slot"), selection: $model.dialSlot.index) {
-                                ForEach(1...6, id: \.self) { slot in
-                                    Text(String(localized: "Slot \(slot)")).tag(slot)
-                                }
+                            Picker(String(localized: "Vibration"), selection: $model.vibration) {
+                                Text(String(localized: "Off")).tag(VibrationStrength.off)
+                                Text(String(localized: "Light")).tag(VibrationStrength.light)
+                                Text(String(localized: "Medium")).tag(VibrationStrength.medium)
+                                Text(String(localized: "Strong")).tag(VibrationStrength.strong)
                             }
                             Toggle(String(localized: "HR Alert (\(model.hrAlert.minBpm)–\(model.hrAlert.maxBpm) BPM)"), isOn: $model.hrAlert.enabled)
                         }

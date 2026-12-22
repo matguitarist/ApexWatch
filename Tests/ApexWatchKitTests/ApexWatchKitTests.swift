@@ -97,11 +97,6 @@ import Testing
     #expect(hrf.msgId == 26)
     #expect(HeartRateAlert(protobuf: hrf.payload) == hr)
 
-    let slot = DialSlot(index: 3)
-    let sf = slot.encodeFrame()
-    #expect(sf.msgId == 53)
-    #expect(DialSlot(protobuf: sf.payload) == slot)
-
     let goals = DailyGoals(steps: 10000, calories: 600000, distanceMeters: 8000, sportSeconds: 2400, sleepSeconds: 28800)
     let gf = goals.encodeFrame()
     #expect(gf.msgId == 15)
