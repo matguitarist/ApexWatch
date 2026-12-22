@@ -119,17 +119,23 @@ private fun GoalRow(name: Int, value: String, enabled: Boolean, step: (Int) -> U
 @Composable
 private fun Faces(watch: Watch, state: WatchState, ready: Boolean) = Card {
     val context = LocalContext.current
-    val names = remember { context.assets.list("dials").orEmpty().filter { it.endsWith(".bin") }.map { it.removeSuffix(".bin") }.sorted() }
+    // One set per language: the days on a face are drawn in. The index keeps the Mac gallery's order.
+    val folder = if (locale.language == "fr") "dials/fr" else "dials/en"
+    val names = remember {
+        runCatching { context.assets.open("dials/index.txt").bufferedReader().readLines() }.getOrDefault(emptyList())
+            .map { it.split("\t") }.filter { it.size == 2 }.groupBy({ it[0] }, { it[1] })
+    }
     var chosen by remember { mutableStateOf<String?>(null) }
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         // A watchface is at most 512 KB, so anything larger is refused without reading it all.
         val bytes = uri?.let { runCatching { context.contentResolver.openInputStream(it)?.use { s -> s.readNBytes(DialUpload.MAX_BYTES + 1) } }.getOrNull() }
         if (bytes != null) watch.push(bytes)
     }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(names, key = { it }) { name ->
-            val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, name) {
-                value = withContext(Dispatchers.IO) { context.assets.open("dials/$name.png").use(BitmapFactory::decodeStream)?.asImageBitmap() }
+    for ((kind, title) in listOf("digital" to R.string.faces_digital, "analog" to R.string.faces_analog)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(names[kind].orEmpty(), key = { it }) { name ->
+            val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, name, folder) {
+                value = withContext(Dispatchers.IO) { context.assets.open("$folder/$name.png").use(BitmapFactory::decodeStream)?.asImageBitmap() }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface({ chosen = name }, Modifier.size(96.dp, 112.dp), enabled = ready && state.uploading == null, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
@@ -137,7 +143,7 @@ private fun Faces(watch: Watch, state: WatchState, ready: Boolean) = Card {
                 }
                 Text(name, Modifier.widthIn(max = 104.dp).padding(top = 4.dp), maxLines = 1, style = MaterialTheme.typography.labelMedium)
             }
-        }
+        } }
     }
     if (state.uploading != null) {
         Note(stringResource(R.string.sending_face, (state.uploading * 100).roundToInt()))
@@ -153,7 +159,7 @@ private fun Faces(watch: Watch, state: WatchState, ready: Boolean) = Card {
             confirmButton = {
                 TextButton({
                     chosen = null
-                    watch.push(context.assets.open("dials/$name.bin").use { it.readBytes() })
+                    watch.push(context.assets.open("$folder/$name.bin").use { it.readBytes() })
                 }) { Text(stringResource(R.string.send_face)) }
             },
             dismissButton = { TextButton({ chosen = null }) { Text(stringResource(R.string.cancel)) } },

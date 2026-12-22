@@ -38,14 +38,14 @@ class HealthAnalytics(val database: HealthDatabase, private val zone: ZoneId = Z
     /** Every stretch of sleep, oldest first. */
     val sessions = sessions(database.sleep)
     private val totals = database.totals.associateBy { it.day }
-    private val sleepByDay = sessions.groupBy { day(it.end) }.mapValues { (_, s) -> s.sumOf { it.asleep }.toDouble() }
+    private val sleepByDay = sessions.groupBy { day(it.end) }
 
     fun day(t: Int): LocalDate = Instant.ofEpochSecond(t.toLong()).atZone(zone).toLocalDate()
     fun time(t: Int): LocalDateTime = Instant.ofEpochSecond(t.toLong()).atZone(zone).toLocalDateTime()
 
     /** The day's total, or average for readings. null when nothing was recorded. */
     fun value(metric: HealthMetric, date: LocalDate): Double? {
-        if (metric == HealthMetric.Sleep) return sleepByDay[date]
+        if (metric == HealthMetric.Sleep) return sleepByDay[date]?.sumOf { it.asleep }?.toDouble()
         val bucket = bucket(metric, date.atStartOfDay(), date.plusDays(1).atStartOfDay())
         val total = totals[date.toString()]
         if (!metric.isTotal || total == null) return bucket?.value
@@ -55,6 +55,8 @@ class HealthAnalytics(val database: HealthDatabase, private val zone: ZoneId = Z
 
     fun readings(metric: HealthMetric, date: LocalDate) =
         all(metric).between(date.atStartOfDay(), date.plusDays(1).atStartOfDay())
+
+    fun readings(metric: HealthMetric, from: Int, to: Int) = all(metric).let { it.subList(it.first(from), maxOf(it.first(from), it.first(to))) }
 
     fun latest(metric: HealthMetric) = all(metric).lastOrNull()
 
@@ -113,7 +115,7 @@ class HealthAnalytics(val database: HealthDatabase, private val zone: ZoneId = Z
     }
 
     /** The day's longest stretch of sleep. */
-    fun mainSleep(date: LocalDate) = sessions.filter { day(it.end) == date }.maxByOrNull { it.asleep }
+    fun mainSleep(date: LocalDate) = sleepByDay[date]?.maxByOrNull { it.asleep }
 
     /** Steps, kcal, km and minutes. */
     private fun amount(metric: HealthMetric, steps: Int, cal: Int, cm: Int, sec: Int) = when (metric) {
@@ -144,18 +146,18 @@ class HealthAnalytics(val database: HealthDatabase, private val zone: ZoneId = Z
 
     /** Records are sorted, so the edges are found by halving. */
     private fun <R : HealthRecord> List<R>.between(from: LocalDateTime, to: LocalDateTime): List<R> {
-        fun first(at: LocalDateTime): Int {
-            val time = at.atZone(zone).toEpochSecond()
-            var low = 0
-            var high = size
-            while (low < high) {
-                val middle = (low + high) / 2
-                if (this[middle].t < time) low = middle + 1 else high = middle
-            }
-            return low
+        val start = first(from.atZone(zone).toEpochSecond().toInt())
+        return subList(start, maxOf(start, first(to.atZone(zone).toEpochSecond().toInt())))
+    }
+
+    private fun List<HealthRecord>.first(at: Int): Int {
+        var low = 0
+        var high = size
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (this[middle].t < at) low = middle + 1 else high = middle
         }
-        val start = first(from)
-        return subList(start, maxOf(start, first(to)))
+        return low
     }
 
     companion object {

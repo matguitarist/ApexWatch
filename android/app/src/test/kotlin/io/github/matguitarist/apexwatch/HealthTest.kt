@@ -103,6 +103,36 @@ class HealthTest {
         assertEquals("10fbffffffffffffffff01", ProtoWriter().number(2, -5).toByteArray().hex())
     }
 
+    /** The same nights as the Swift tests. */
+    @Test fun sharedInsights() {
+        for (case in Json.parseToJsonElement(File("../../shared/insight-cases.json").readText()).jsonObject["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val name = case["name"]!!.jsonPrimitive.content
+            val want = case["expect"]!!.jsonObject
+            fun int(key: String) = want[key]?.jsonPrimitive?.content?.toInt()
+            val health = HealthAnalytics(HealthDatabase.parse(case["database"].toString()), java.time.ZoneOffset.UTC)
+            val date = LocalDate.parse(case["day"]!!.jsonPrimitive.content)
+            val score = health.sleepScore(date)!!
+            assertEquals(name, SleepScore(int("duration")!!, int("bedtime"), int("interruptions")!!), score)
+            assertEquals(name, int("total"), score.total)
+            assertEquals(name, want["level"]!!.jsonPrimitive.content, score.level.name.lowercase())
+            assertEquals(name, want["usualBedtime"]?.jsonPrimitive?.content?.toDouble(), health.usualBedtime(date))
+            val nights = want["vitals"]!!.jsonArray.map { it.jsonObject }
+            val vitals = health.vitals(date)
+            assertEquals(name, nights.size, vitals.size)
+            for ((got, night) in vitals.zip(nights)) {
+                fun number(key: String) = night[key]?.jsonPrimitive?.content?.toDouble() ?: 0.0
+                assertEquals(name, night["kind"]!!.jsonPrimitive.content, got.kind.name.replaceFirstChar { it.lowercase() })
+                assertEquals(name, number("value"), got.value, 0.001)
+                assertEquals(name, number("low"), got.range?.start ?: 0.0, 0.001)
+                assertEquals(name, number("high"), got.range?.endInclusive ?: 0.0, 0.001)
+                assertEquals(name, night["status"]?.jsonPrimitive?.content, got.status?.name?.lowercase())
+            }
+            val best = want["bestSteps"]!!.jsonObject
+            assertEquals(name, BestDay(LocalDate.parse(best["day"]!!.jsonPrimitive.content), best["value"]!!.jsonPrimitive.content.toDouble()), health.best(HealthMetric.Steps))
+        }
+        assertNull(HealthAnalytics(HealthDatabase()).best(HealthMetric.Steps))
+    }
+
     @Test fun alarmsRoundTrip() {
         val alarm = Alarm(3, 6, 0, days = 0b0111110, label = "Travail", snoozeMinutes = 5)
         val sent = alarm.edit()

@@ -14,8 +14,8 @@ android {
         // Health Connect is part of the system from Android 14.
         minSdk = 34
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // The release's name; debug and test copies set their own below.
         manifestPlaceholders["appLabel"] = "@string/app_name"
     }
@@ -54,7 +54,6 @@ android {
         compose = true
         buildConfig = true
     }
-    androidResources { noCompress += "bin" }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

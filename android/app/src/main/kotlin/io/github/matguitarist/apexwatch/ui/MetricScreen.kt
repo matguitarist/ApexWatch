@@ -52,6 +52,7 @@ fun MetricScreen(
         if (metric == HealthMetric.Sleep && range == HealthRange.Day) Night(night, health)
         else Chart(metric, range, span, health.buckets(metric, range, date), if (range == HealthRange.Day) null else health.goal(metric), health.value(metric, date), selected) { selected = it }
 
+        if (night != null) health.sleepScore(date)?.let { SleepScoreCard(it, health.usualBedtime(date)) }
         if (metric == HealthMetric.Sleep) Stages(health, night?.let(::listOf) ?: health.sessions.filter { range != HealthRange.Day && health.day(it.end) in span.first..span.last })
         Facts(metric, health, date, today)
 
@@ -140,6 +141,8 @@ private fun Stages(health: HealthAnalytics, sessions: List<SleepSession>) {
 
 @Composable
 private fun Facts(metric: HealthMetric, health: HealthAnalytics, date: LocalDate, today: LocalDate) {
+    // Reads every day, so only once per change of the data.
+    val best = remember(health, metric) { health.best(metric) }
     val facts = buildList {
         val goal = health.goal(metric)
         if (goal != null) {
@@ -147,6 +150,7 @@ private fun Facts(metric: HealthMetric, health: HealthAnalytics, date: LocalDate
             val days = health.streak(metric, goal, today)
             add(stringResource(R.string.goal_streak) to pluralStringResource(R.plurals.days, days, days))
         }
+        best?.let { add(stringResource(R.string.personal_best) to stringResource(R.string.value_on, metric.text(it.value), date(it.date, "dMMMy"))) }
         if (!metric.isTotal) {
             health.readings(metric, date).map { it.v }.takeIf { it.isNotEmpty() }?.let {
                 add(stringResource(R.string.lowest) to metric.text(it.min().toDouble()))

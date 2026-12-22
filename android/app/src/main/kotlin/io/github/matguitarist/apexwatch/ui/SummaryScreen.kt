@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -62,6 +63,8 @@ fun SummaryScreen(
                 }
             }
         }
+        val vitals = remember(health, today) { health.vitals(today) }
+        if (vitals.isNotEmpty()) VitalsCard(vitals)
         Trends(health, today)
         Note(stringResource(R.string.not_medical))
     }
@@ -113,6 +116,7 @@ private fun MetricCard(health: HealthAnalytics, metric: HealthMetric, today: Loc
     when {
         night != null -> {
             BigValue(duration(night.asleep.toDouble()))
+            health.sleepScore(today)?.let { Text(stringResource(R.string.score_note, it.total, stringResource(it.level.title).lowercase()), style = MaterialTheme.typography.bodyMedium) }
             StageBar(SleepStage.entries.map { it to night.seconds(it).toFloat() })
             Note(stringResource(R.string.from_to, date(health.time(night.start), "Hm"), date(health.time(night.end), "Hm")))
         }
