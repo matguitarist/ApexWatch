@@ -161,11 +161,11 @@ final class AppModel {
     func seedSampleData() {
         connectionState = .connected
         watchInfo = WatchInfo(
-            watchId: "006051250611030240",
+            watchId: "000000000000000000",
             watchType: "Apex Fit PLUS Smart Watch",
             firmwareVersion: "AP0.1B1.0R0.3",
             userId: "2132247069345312769",
-            bleMac: "45:41:93:1e:08:e0",
+            bleMac: "00:11:22:33:44:55",
             lcdWidth: 240,
             lcdHeight: 280,
             previewWidth: 160,
